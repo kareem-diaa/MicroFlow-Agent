@@ -337,16 +337,21 @@ id,business_id,date,category,direction,description,amount_egp,balance_egp
 336,1,2026-10-12,ipn_inflow,credit,INSTAPAY IN RETAIL SALES BATCH,7950.0,444670.0
 337,1,2026-10-12,supplier,debit,SUPPLIER PAYMENT NORTH DELTA FLOUR MILLS,100300.0,344370.0
 338,1,2026-10-12,utility,debit,CAIRO WATER COMPANY,3030.0,341340.0
+355,1,2026-10-12,customer_payment,credit,WhatsApp note: حولتلك 5000 جنيه على الحساب,5000.0,
 339,1,2026-10-13,ipn_inflow,credit,INSTAPAY IN RETAIL SALES BATCH,7720.0,349060.0
 340,1,2026-10-14,ipn_inflow,credit,INSTAPAY IN RETAIL SALES BATCH,10180.0,359240.0
 341,1,2026-10-14,supplier,debit,PURCHASE PACKAGING MATERIALS,13300.0,345940.0
-348,1,2026-10-14,other_in,credit,"14/10/2026 received from Corniche Patisserie 12,500 EGP cash",12500.0,
+348,1,2026-10-14,ipn_inflow,credit,"تم إضافة تحويل انستاباي بمبلغ 7,200 جنيه الى حسابك بتاريخ 14/10/2026",7200.0,
+352,1,2026-10-14,ipn_inflow,credit,Paymob card payment 90001,6400.0,
 342,1,2026-10-15,ipn_inflow,credit,INSTAPAY IN RETAIL SALES BATCH,11580.0,357520.0
 343,1,2026-10-15,supplier,debit,SUPPLIER PAYMENT NORTH DELTA FLOUR MILLS,111000.0,246520.0
 344,1,2026-10-15,tax,debit,ETA VAT PAYMENT,32800.0,213720.0
-349,1,2026-10-15,other_out,debit,"15/10/2026 paid delivery driver 1,800",1800.0,
-350,1,2026-10-16,other_in,credit,"16/10/2026 استلمت من مقهى الزمالك 8,200 جنيه",8200.0,
+349,1,2026-10-15,other_out,debit,"تم خصم مبلغ 2,350 جنيه من حسابك بتاريخ 15/10/2026 شراء من مورد دقيق",2350.0,
+353,1,2026-10-15,ipn_inflow,credit,Paymob wallet payment 90002,3150.0,
+356,1,2026-10-15,other_out,debit,WhatsApp note: دفعت 1800 جنيه للنقل,1800.0,
+350,1,2026-10-16,ipn_inflow,credit,"InstaPay: you received EGP 4,100.00 in account **3301 on 16/10/2026",4100.0,
 345,1,2026-10-17,ipn_inflow,credit,INSTAPAY IN RETAIL SALES BATCH,9660.0,223380.0
 346,1,2026-10-17,customer_payment,credit,PAYMENT FROM GREENBASKET SUPERMARKETS REF ANB-2026-0027,106600.0,329980.0
-351,1,2026-10-17,other_out,debit,"17/10/2026 دفعت صيانة الفرن 4,500 جنيه",4500.0,
+351,1,2026-10-17,other_out,debit,"Your account **3301 was debited EGP 1,250.00 on 17/10/2026 purchase",1250.0,
+354,1,2026-10-17,ipn_inflow,credit,Paymob wallet payment 90004,5275.0,
 347,1,2026-10-18,ipn_inflow,credit,INSTAPAY IN RETAIL SALES BATCH,7060.0,337040.0

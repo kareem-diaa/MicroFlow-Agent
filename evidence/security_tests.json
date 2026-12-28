@@ -1,6 +1,6 @@
 {
-  "passed": 12,
-  "total": 12,
+  "passed": 15,
+  "total": 15,
   "tests": [
     {
       "test": "No token -> 401",
@@ -83,21 +83,45 @@
       "passed": true
     },
     {
+      "test": "Owner cannot sign before the advisor review",
+      "actor": "owner",
+      "request": "POST /api/financing/applications/1/approve",
+      "expected_status": 409,
+      "actual_status": 409,
+      "passed": true
+    },
+    {
+      "test": "Advisor cannot approve a message",
+      "actor": "advisor",
+      "request": "POST /api/agent/actions/2/approve",
+      "expected_status": 403,
+      "actual_status": 403,
+      "passed": true
+    },
+    {
+      "test": "Other tenant cannot approve a message",
+      "actor": "other_owner",
+      "request": "POST /api/agent/actions/2/approve",
+      "expected_status": 404,
+      "actual_status": 404,
+      "passed": true
+    },
+    {
       "test": "Audit chain detects edited credit score",
       "before": {
         "valid": true,
-        "entries_checked": 23,
-        "head_hash": "79b27b670d7bcca2bcccf66f42d7b7b9d506b61fccace1ba1c23678a5432cc59"
+        "entries_checked": 38,
+        "head_hash": "792818706372b7a48b6af85b3eb9efe1290f9c5ea04666ad4c5eb106b124223e"
       },
       "after_tamper": {
         "valid": false,
-        "entries_checked": 23,
-        "broken_at_id": 12
+        "entries_checked": 38,
+        "broken_at_id": 11
       },
       "after_restore": {
         "valid": true,
-        "entries_checked": 23,
-        "head_hash": "79b27b670d7bcca2bcccf66f42d7b7b9d506b61fccace1ba1c23678a5432cc59"
+        "entries_checked": 38,
+        "head_hash": "792818706372b7a48b6af85b3eb9efe1290f9c5ea04666ad4c5eb106b124223e"
       },
       "passed": true
     },

@@ -1,0 +1,15 @@
+# Started by hand from the Actions tab. Checks the syntax only: it needs no cloud account and creates nothing.
+name: terraform validate
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run: {working-directory: infra/huawei/terraform}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -backend=false
+      - run: terraform validate

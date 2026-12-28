@@ -1,14 +1,14 @@
-"""Copilot: cash-flow forecast with alerts, financing matcher, the agent loop and natural-language Q&A."""
+"""Cash-flow forecast with alerts, and the financing matcher. The agent that uses them is in backend/agent/."""
 from __future__ import annotations
 
 import hashlib
-import math
-import re
+import itertools
 from collections import defaultdict
 from datetime import date, timedelta
 from statistics import median
 
 from .config import POLICY
+from .rescue import annualised_rate, factoring_terms
 
 MONTHLY_CATEGORIES = {"payroll", "rent", "utility", "loan", "tax"}
 WEEKLY_OUT_CATEGORIES = {"supplier", "other_out"}
@@ -27,6 +27,7 @@ def _recurring_profile(txns: list[dict]) -> dict:
     by_cat_month: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     by_cat_days: dict[str, list[int]] = defaultdict(list)
     weekly_out = 0.0
+    supplier = 0.0
     weekly_in = 0.0
     collections = 0.0
     for t in txns:
@@ -35,6 +36,7 @@ def _recurring_profile(txns: list[dict]) -> dict:
             by_cat_days[t["category"]].append(t["txn_date"].day)
         elif t["direction"] == "debit":
             weekly_out += t["amount"]
+            supplier += t["amount"] if t["category"] == "supplier" else 0.0
         elif t["category"] in WEEKLY_IN_CATEGORIES:
             weekly_in += t["amount"]
         else:
@@ -45,6 +47,7 @@ def _recurring_profile(txns: list[dict]) -> dict:
     return {
         "monthly": monthly,
         "weekly_out": weekly_out / span_weeks,
+        "weekly_supplier": supplier / span_weeks,
         "weekly_in": weekly_in / span_weeks,
         "weekly_collections": collections / span_weeks,
         "n_months": n_months,
@@ -58,7 +61,9 @@ def forecast_cashflow(
     as_of: date,
     historical_dso: float,
     weeks: int | None = None,
+    commitments: list[dict] | None = None,
 ) -> dict:
+    """13-week forecast. `commitments` are dated cash flows of financing the owner already approved."""
     weeks = weeks or POLICY["forecast_weeks"]
     prof = _recurring_profile(txns)
     scenarios = {
@@ -90,7 +95,8 @@ def forecast_cashflow(
                         outflow_fixed += info["amount"]
                 d += timedelta(days=1)
             outflow_var = prof["weekly_out"]
-            inflow = inflow_invoices + inflow_other + inflow_new_sales
+            financing = sum(c["amount"] for c in commitments or [] if ws <= max(c["date"], as_of) <= we)
+            inflow = inflow_invoices + inflow_other + inflow_new_sales + financing
             outflow = outflow_fixed + outflow_var
             balance += inflow - outflow
             rows.append(
@@ -100,6 +106,7 @@ def forecast_cashflow(
                     "inflow_open_invoices": round(inflow_invoices, 2),
                     "inflow_instant_payments": round(inflow_other, 2),
                     "inflow_future_sales": round(inflow_new_sales, 2),
+                    "approved_financing": round(financing, 2),
                     "outflow_fixed": round(outflow_fixed, 2),
                     "outflow_variable": round(outflow_var, 2),
                     "net": round(inflow - outflow, 2),
@@ -122,6 +129,7 @@ def forecast_cashflow(
         "funding_gap_base": round(gap, 2),
         "min_balance_base": round(base_min, 2),
         "min_balance_stress": round(min(r["closing_balance"] for r in results["stress"]), 2),
+        "supplier_weekly_outflow": round(prof["weekly_supplier"], 2),
         "alerts": alerts,
         "assumptions": [
             "Open invoices collected at XGBoost-predicted date x collection probability",
@@ -236,35 +244,10 @@ def match_financing(
             options.append({**_offer_public(offer), "eligible": False, "reason": f"Requires score >= {offer['min_score']}"})
             continue
         if offer["product"] in ("invoice_factoring", "invoice_discounting"):
-            candidates = []
-            for inv in open_with_preds:
-                if inv.get("status") != "open" or inv["amount"] < offer["min_invoice"]:
-                    continue
-                if inv["predicted_delay_days"] > offer["max_predicted_delay_days"]:
-                    continue
-                days = max(15, (inv["expected_collection_date"] - as_of).days)
-                advance = inv["amount"] * offer["advance_rate"]
-                fee = inv["amount"] * offer["fee_per_30d"] * math.ceil(days / 30)
-                candidates.append(
-                    {
-                        "invoice_id": inv["id"],
-                        "invoice_number": inv["invoice_number"],
-                        "buyer_name": inv["buyer_name"],
-                        "amount": inv["amount"],
-                        "advance": round(advance, 2),
-                        "fee": round(fee, 2),
-                        "days_to_collection": days,
-                        "effective_apr": round(fee / advance * 365 / days, 4),
-                    }
-                )
-            candidates.sort(key=lambda c: c["effective_apr"])
-            chosen, covered, cost = [], 0.0, 0.0
-            for c in candidates:
-                if covered >= need and chosen:
-                    break
-                chosen.append(c)
-                covered += c["advance"]
-                cost += c["fee"]
+            candidates = [q for q in (factoring_terms(inv, as_of, offer) for inv in open_with_preds) if q]
+            chosen = cheapest_cover(candidates, need)
+            covered = sum(c["advance"] for c in chosen)
+            cost = sum(c["fee"] for c in chosen)
             if not chosen:
                 options.append({**_offer_public(offer), "eligible": False, "reason": "No invoices meet this provider's criteria"})
                 continue
@@ -276,6 +259,7 @@ def match_financing(
                     "funds_unlocked": round(covered, 2),
                     "total_cost": round(cost, 2),
                     "covers_need": covered >= need,
+                    "yearly_rate": annualised_rate(chosen),
                     "cost_per_1000_egp": round(1000 * cost / covered, 2),
                 }
             )
@@ -301,11 +285,25 @@ def match_financing(
                     "covers_need": amount >= need,
                     "cost_per_1000_egp": round(1000 * cost / amount, 2),
                     "affordability_cap": round(cap_afford, 2),
+                    "score_cap": round(cap_score, 2),
+                    "yearly_rate": offer["annual_rate"],
                 }
             )
     eligible = [o for o in options if o["eligible"]]
     eligible.sort(key=lambda o: (not o["covers_need"], o["cost_per_1000_egp"]))
     return {"need": round(need, 2), "options": options, "recommended": eligible[0] if eligible else None}
+
+
+def cheapest_cover(quotes: list[dict], need: float, max_candidates: int = 12) -> list[dict]:
+    """The set of invoices with the lowest total fee whose advances cover the need (all of them if none does)."""
+    quotes = sorted(quotes, key=lambda q: q["effective_apr"])[:max_candidates]
+    best, best_fee = quotes, float("inf")
+    for k in range(1, len(quotes) + 1):
+        for combo in itertools.combinations(quotes, k):
+            fee = sum(q["fee"] for q in combo)
+            if fee < best_fee and sum(q["advance"] for q in combo) >= need:
+                best, best_fee = list(combo), fee
+    return best
 
 
 def _offer_public(offer: dict) -> dict:
@@ -327,97 +325,15 @@ def sandbox_provider_decision(application: dict, score: float) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
-# Agent loop: observe -> analyse -> decide -> act (with guardrails)
-# ---------------------------------------------------------------------------
-def agent_plan(forecast: dict, credit: dict, financing: dict) -> dict:
-    steps = [
-        {
-            "step": "observe",
-            "summary": f"Balance EGP {forecast['start_balance']:,.0f}; {len(forecast['alerts'])} alerts raised over {forecast['weeks']} weeks",
-        },
-        {
-            "step": "analyse",
-            "summary": f"Credit score {credit['score']} ({credit['grade']}); funding gap EGP {forecast['funding_gap_base']:,.0f} "
-            f"(min base balance EGP {forecast['min_balance_base']:,.0f}, stress EGP {forecast['min_balance_stress']:,.0f})",
-        },
-    ]
-    actions = []
-    rec = financing.get("recommended")
-    if forecast["funding_gap_base"] <= 0:
-        steps.append({"step": "decide", "summary": "No funding gap: keep monitoring, no financing drafted"})
-    elif rec is None:
-        steps.append({"step": "decide", "summary": "Gap found but no eligible financing; escalate to advisor"})
-        actions.append({"type": "escalate_to_advisor", "reason": "funding gap without eligible offer"})
-    elif credit["score"] < POLICY["min_score_for_auto_draft"]:
-        steps.append({"step": "decide", "summary": "Score below auto-draft threshold; advisor review required"})
-        actions.append({"type": "escalate_to_advisor", "reason": "score below auto-draft threshold"})
-    else:
-        steps.append(
-            {
-                "step": "decide",
-                "summary": f"Cheapest option covering the gap: {rec['provider']} ({rec['product']}), "
-                f"EGP {rec['funds_unlocked']:,.0f} for EGP {rec['total_cost']:,.0f} cost",
-            }
-        )
-        actions.append({"type": "draft_financing_application", "offer": rec})
-        if credit["score"] < POLICY["human_review_required_below_score"]:
-            actions.append({"type": "request_advisor_review", "reason": "score below review threshold"})
-    actions.append({"type": "publish_alerts", "count": len(forecast["alerts"])})
-    steps.append({"step": "act", "summary": ", ".join(a["type"] for a in actions)})
-    steps.append({"step": "guardrail", "summary": "Drafts wait for owner approval; nothing is submitted automatically"})
-    return {"steps": steps, "actions": actions}
-
-
-# ---------------------------------------------------------------------------
-# Natural-language Q&A over the business's own data (English + Arabic keywords)
-# ---------------------------------------------------------------------------
-_INTENTS = [
-    ("runway", r"runway|cash|run out|balance|insolven|سيولة|رصيد|فلوس"),
-    ("score", r"score|credit|rating|why|grade|تقييم|ائتمان"),
-    ("late", r"late|overdue|delay|who owes|متأخر|تأخير"),
-    ("financing", r"financ|factor|loan|fund|borrow|تمويل|قرض"),
-    ("tax", r"tax|law 6|simplified|ضريب"),
-]
-
-
-def answer_question(question: str, forecast: dict, credit: dict, financing: dict, open_with_preds: list[dict]) -> dict:
-    q = question.lower()
-    intent = next((name for name, pat in _INTENTS if re.search(pat, q)), "help")
-    if intent == "runway":
-        neg = next((r for r in forecast["scenarios"]["base"] if r["closing_balance"] < 0), None)
-        text = (
-            f"You start at EGP {forecast['start_balance']:,.0f}. "
-            + (
-                f"In the base case cash runs out in week {neg['week']} (from {neg['week_start']})."
-                if neg
-                else f"In the base case you stay positive for {forecast['weeks']} weeks; the lowest point is EGP {forecast['min_balance_base']:,.0f}."
-            )
-            + f" Under stress the lowest point is EGP {forecast['min_balance_stress']:,.0f}."
-        )
-    elif intent == "score":
-        text = (
-            f"Your score is {credit['score']}/100 (grade {credit['grade']}). "
-            f"Strengths: {'; '.join(credit['top_strengths'])}. "
-            f"Biggest drags: {'; '.join(credit['top_risks'])}."
-        )
-    elif intent == "late":
-        late = sorted(open_with_preds, key=lambda i: -i["predicted_delay_days"])[:3]
-        text = "Most likely to pay late: " + "; ".join(
-            f"{i['buyer_name']} invoice {i['invoice_number']} (EGP {i['amount']:,.0f}), ~{i['predicted_delay_days']} days past due"
-            for i in late
-        ) if late else "No open invoices."
-    elif intent == "financing":
-        rec = financing.get("recommended")
-        text = (
-            f"Best option: {rec['provider']} {rec['product'].replace('_', ' ')}, unlocking EGP {rec['funds_unlocked']:,.0f} "
-            f"for EGP {rec['total_cost']:,.0f} (EGP {rec['cost_per_1000_egp']:,.0f} per 1,000). It needs your approval before it is sent."
-            if rec
-            else "No eligible financing right now; an advisor review is recommended."
-        )
-    elif intent == "tax":
-        chk = next(c for c in credit["policy_checks"] if c["check"] == "simplified_tax_regime_indicator")
-        text = chk["detail"] + "."
-    else:
-        text = "Ask me about your cash runway, credit score, late payers, financing options or the simplified tax threshold."
-    return {"intent": intent, "answer": text}
+def approved_cash_flows(applications: list[dict]) -> list[dict]:
+    """Dated cash flows of approved applications, so the forecast reflects what the owner already signed."""
+    flows = []
+    for a in applications:
+        signed = date.fromisoformat(a["as_of"])
+        flows.append({"date": signed + timedelta(days=2), "amount": a["funds_unlocked"]})
+        if a["product"] == "working_capital_loan":
+            flows += [{"date": signed + timedelta(days=30 * k), "amount": -a["monthly_payment"]} for k in range(1, a.get("months", 6) + 1)]
+        else:  # factoring keeps a reserve and pays it back, minus the fee, when the customer pays
+            flows += [{"date": signed + timedelta(days=q["days_to_collection"]), "amount": q["amount"] - q["advance"] - q["fee"]}
+                      for q in a.get("invoices", [])]
+    return flows

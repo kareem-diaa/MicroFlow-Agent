@@ -4,6 +4,8 @@ import tempfile
 from pathlib import Path
 
 _tmp = tempfile.mkdtemp(prefix="microflow-test-")
+os.environ["MICROFLOW_SKIP_DOTENV"] = "1"
+os.environ["LLM_PROVIDER"] = "offline"
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_tmp) / 'test.db'}"
 os.environ.setdefault("MICROFLOW_MASTER_KEY", "dGVzdC1rZXktdGVzdC1rZXktdGVzdC1rZXktMTIzNDU=")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

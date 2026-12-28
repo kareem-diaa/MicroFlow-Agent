@@ -6,18 +6,43 @@ import json
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile, status
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import ai_engine, copilot
+from .agent import llm, orchestrator
+from .agent.guard import validate_args
+from .agent.tools import TOOLS, AgentContext
+from .analysis import SAMPLES_DIR, analyse_records, rescue_plan
 from .cache import cache
-from .config import BASE_DIR, DEMO_PASSWORD, LOCKOUT_MINUTES, MAX_LOGIN_FAILURES, MAX_UPLOAD_BYTES, SEED_DEMO_USERS
+from .cloud.platform import platform_status
+from .cloud.storage import archive, store_from_env
+from .config import (
+    BASE_DIR,
+    DEMO_PASSWORD,
+    LOCKOUT_MINUTES,
+    MASTER_KEY,
+    MAX_LOGIN_FAILURES,
+    MAX_UPLOAD_BYTES,
+    POLICY,
+    SEED_DEMO_USERS,
+)
+from .connectors import REGISTRY, catalogue, detect
 from .database import (
+    AgentAction,
     AuditLog,
     Business,
     CreditScore,
@@ -30,6 +55,7 @@ from .database import (
     init_db,
 )
 from .parser import ParseError, parse_invoices, parse_statement
+from .rescue import simulate_what_if
 from .security import (
     ROLE_PERMISSIONS,
     allowed_business_ids,
@@ -48,7 +74,7 @@ from .security import (
     verify_password,
 )
 
-SAMPLES_DIR = BASE_DIR / "data" / "samples"
+ARCHIVE = store_from_env(BASE_DIR)
 
 
 # ---------------------------------------------------------------------------
@@ -97,9 +123,9 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="MicroFlow Agent",
-    version="1.0.0",
-    description="MicroFlow Agent: cash-flow alerts, explainable alternative credit and financing matching for SMEs.",
+    title="MicroFlow AI",
+    version="0.2.0",
+    description="AI agent that sees a cash shortage weeks ahead and prepares the cheapest way out, for Egyptian SMEs.",
     lifespan=lifespan,
 )
 app.add_middleware(
@@ -131,6 +157,14 @@ class LoginIn(BaseModel):
 class AskIn(BaseModel):
     question: str = Field(min_length=2, max_length=500)
     business_id: int | None = None
+
+
+class WhatIfIn(BaseModel):
+    send_reminders: bool = False
+    supplier_share: float = 0.0
+    factor_invoices: list[str] = Field(default_factory=list)
+    discount_invoices: list[str] = Field(default_factory=list)
+    loan_amount: float = 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -180,18 +214,17 @@ def analyse(db: Session, business_id: int) -> dict:
     txns = load_transactions(db, business_id)
     if not txns:
         raise HTTPException(status.HTTP_409_CONFLICT, "Upload at least one bank statement first")
-    open_preds = ai_engine.predict_delays(invoices)
-    credit = ai_engine.score_business(txns, invoices, open_preds)
-    as_of = max(t["txn_date"] for t in txns) + timedelta(days=1)
-    forecast = copilot.forecast_cashflow(
-        txns, open_preds, credit["metrics"]["latest_balance"], as_of, credit["metrics"]["historical_dso_days"]
-    )
-    financing = copilot.match_financing(
-        open_preds, credit["score"], forecast["funding_gap_base"], credit["metrics"]["avg_monthly_inflow"], as_of
-    )
-    result = {"invoices": invoices, "open": open_preds, "credit": credit, "forecast": forecast, "financing": financing, "as_of": as_of}
+    approved = db.execute(select(FinancingApplication).where(
+        FinancingApplication.business_id == business_id, FinancingApplication.status == "submitted_approved")).scalars()
+    result = analyse_records(txns, invoices, [decrypt_field(a.payload_enc, "financing.payload") for a in approved])
     cache.set(f"analysis:{business_id}", result)
     return result
+
+
+def rescue_for(business_id: int, analysis: dict) -> dict:
+    plan = rescue_plan(analysis)
+    cache.set(f"analysis:{business_id}", analysis)
+    return plan
 
 
 def _json_safe(obj):
@@ -267,6 +300,10 @@ def store_invoices(db: Session, user: User, business_id: int, filename: str, dat
     except ParseError as exc:
         audit(db, "ingest.invoice_rejected", _actor(user), user.role, business_id, {"file": filename, "error": str(exc)})
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    return save_invoices(db, user, business_id, filename, data, parsed, source)
+
+
+def save_invoices(db: Session, user: User, business_id: int, filename: str, data: bytes, parsed: list[dict], source: str) -> dict:
     digest = sha256_bytes(data)
     existing = set(db.execute(select(Invoice.invoice_number).where(Invoice.business_id == business_id)).scalars())
     added, skipped = [], []
@@ -295,6 +332,7 @@ def store_invoices(db: Session, user: User, business_id: int, filename: str, dat
         existing.add(inv["invoice_number"])
         added.append(inv["invoice_number"])
     db.commit()
+    archive(ARCHIVE, MASTER_KEY, business_id, digest, data)
     cache.delete(f"analysis:{business_id}")
     audit(db, "ingest.invoices", _actor(user), user.role, business_id,
           {"file": filename, "sha256": digest, "added": len(added), "duplicates_skipped": skipped})
@@ -307,6 +345,26 @@ def store_statement(db: Session, user: User, business_id: int, filename: str, da
     except ParseError as exc:
         audit(db, "ingest.statement_rejected", _actor(user), user.role, business_id, {"file": filename, "error": str(exc)})
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    return save_transactions(db, user, business_id, filename, data, rows)
+
+
+def already_in_bank_statement(db: Session, business_id: int, rows: list[dict]) -> tuple[list[dict], int]:
+    """A Paymob payment or an InstaPay message often repeats a line of the bank statement: count the money once."""
+    known: dict[tuple, list] = {}
+    for t in load_transactions(db, business_id):
+        known.setdefault((t["direction"], round(t["amount"], 2)), []).append(t["txn_date"])
+    fresh = []
+    for r in rows:
+        dates = known.get((r["direction"], round(r["amount"], 2)), [])
+        match = next((d for d in dates if abs((d - r["txn_date"]).days) <= 3), None)
+        if match is None:
+            fresh.append(r)
+        else:
+            dates.remove(match)
+    return fresh, len(rows) - len(fresh)
+
+
+def save_transactions(db: Session, user: User, business_id: int, filename: str, data: bytes, rows: list[dict]) -> dict:
     digest = sha256_bytes(data)
     if db.execute(select(Transaction.id).where(Transaction.business_id == business_id, Transaction.source_sha256 == digest).limit(1)).first():
         return {"file": filename, "sha256": digest, "transactions_added": 0, "note": "File already ingested"}
@@ -324,6 +382,7 @@ def store_statement(db: Session, user: User, business_id: int, filename: str, da
             )
         )
     db.commit()
+    archive(ARCHIVE, MASTER_KEY, business_id, digest, data)
     cache.delete(f"analysis:{business_id}")
     cats: dict[str, int] = {}
     for r in rows:
@@ -354,6 +413,42 @@ async def upload_statement(
     bid = resolve_business(user, business_id)
     data = await _read_upload(file)
     return store_statement(db, user, bid, file.filename or "upload", data)
+
+
+@app.get("/api/connectors")
+def connectors(user: User = Depends(get_current_user)):  # noqa: ARG001
+    return catalogue()
+
+
+@app.post("/api/connectors/import")
+async def connector_import(
+    file: UploadFile = File(...),
+    connector: str = Query("auto"),
+    business_id: int | None = Query(None),
+    user: User = Depends(require("data:upload")),
+    db: Session = Depends(get_db),
+):
+    """Import from any supported source. The connector is detected from the content unless it is named."""
+    bid = resolve_business(user, business_id)
+    data, filename = await _read_upload(file), file.filename or "upload"
+    source = detect(filename, data) if connector == "auto" else REGISTRY.get(connector)
+    if source is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "This file does not match any connector")
+    tax_id = decrypt_field(db.get(Business, bid).tax_id_enc, "business.tax_id")
+    try:
+        parsed = source.parse(filename, data, tax_id)
+    except ParseError as exc:
+        audit(db, "ingest.connector_rejected", _actor(user), user.role, bid, {"connector": source.id, "file": filename, "error": str(exc)})
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    warnings = list(parsed.warnings)
+    if parsed.kind == "invoices":
+        result = save_invoices(db, user, bid, filename, data, parsed.records, source.id)
+    else:
+        fresh, repeated = already_in_bank_statement(db, bid, parsed.records)
+        if repeated:
+            warnings.append(f"{repeated} payments were already in the bank data and were not counted twice")
+        result = save_transactions(db, user, bid, filename, data, fresh)
+    return {"connector": source.id, "connector_name": source.name, **result, "warnings": warnings}
 
 
 @app.post("/api/demo/load-samples")
@@ -438,45 +533,126 @@ def financing_offers(business_id: int | None = Query(None), user: User = Depends
     return _json_safe(analyse(db, bid)["financing"])
 
 
-@app.post("/api/agent/run")
-def agent_run(business_id: int | None = Query(None), user: User = Depends(require("agent:run")), db: Session = Depends(get_db)):
+@app.get("/api/rescue-plan")
+def rescue(business_id: int | None = Query(None), user: User = Depends(require("forecast:run")), db: Session = Depends(get_db)):
+    """The cheapest mix of actions that keeps cash positive, with alternatives and the effect of a refusal."""
     bid = resolve_business(user, business_id)
-    result = analyse(db, bid)
-    plan = copilot.agent_plan(result["forecast"], result["credit"], result["financing"])
-    drafted = []
-    for action in plan["actions"]:
-        if action["type"] != "draft_financing_application":
-            continue
-        offer = action["offer"]
-        invoice_ids = sorted(i["invoice_id"] for i in offer.get("invoices", []))
-        existing = db.execute(
-            select(FinancingApplication).where(
-                FinancingApplication.business_id == bid,
-                FinancingApplication.offer_id == offer["offer_id"],
-                FinancingApplication.status == "pending_owner_approval",
-            )
-        ).scalars().all()
-        dup = next((a for a in existing if sorted(a.invoice_ids or []) == invoice_ids), None)
-        if dup:
-            drafted.append({"application_id": dup.id, "status": dup.status, "reused": True})
-            continue
-        payload = _json_safe({**offer, "credit_score": result["credit"]["score"], "funding_gap": result["forecast"]["funding_gap_base"],
-                              "as_of": result["as_of"]})
-        app_row = FinancingApplication(
-            business_id=bid, offer_id=offer["offer_id"], provider=offer["provider"], product=offer["product"],
-            invoice_ids=invoice_ids, payload_enc=encrypt_field(payload, "financing.payload"),
-            status="pending_owner_approval", created_by="agent",
-        )
-        db.add(app_row)
-        db.commit()
-        drafted.append({"application_id": app_row.id, "status": app_row.status, "reused": False})
-        audit(db, "agent.financing_drafted", "agent:microflow", "agent", bid,
-              {"application_id": app_row.id, "offer_id": offer["offer_id"], "invoice_ids": invoice_ids,
-               "funds": offer["funds_unlocked"], "cost": offer["total_cost"], "triggered_by": _actor(user)})
-    decision_hash = hashlib.sha256(json.dumps(_json_safe(plan), sort_keys=True).encode()).hexdigest()
+    plan = _json_safe(rescue_for(bid, analyse(db, bid)))
+    audit(db, "ai.rescue_plan", _actor(user), user.role, bid,
+          {"needed": plan["needed"], "cost": plan["plan"]["total_cost"], "risk": plan["plan"]["shortfall_risk"], "actions": [a["type"] for a in plan["actions"]]})
+    return plan
+
+
+@app.post("/api/what-if")
+def what_if(body: WhatIfIn, business_id: int | None = Query(None), user: User = Depends(require("forecast:run")), db: Session = Depends(get_db)):
+    bid = resolve_business(user, business_id)
+    args = body.model_dump()
+    try:
+        validate_args(TOOLS["simulate_what_if"].parameters, args)
+        result = simulate_what_if(analyse(db, bid), copilot.OFFERS, ai_engine.uncertainty(), remind=body.send_reminders,
+                                  supplier_share=body.supplier_share, factor_invoices=body.factor_invoices,
+                                  discount_invoices=body.discount_invoices, loan=body.loan_amount)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+    return _json_safe(result)
+
+
+def _save_financing_draft(db: Session, user: User, bid: int, draft: dict, analysis: dict) -> dict:
+    step, score = draft["step"], analysis["credit"]["score"]
+    invoice_ids = sorted(step.get("invoice_ids", []))
+    waiting = db.execute(select(FinancingApplication).where(
+        FinancingApplication.business_id == bid, FinancingApplication.offer_id == step["offer_id"],
+        FinancingApplication.status.in_(["pending_advisor_review", "pending_owner_approval"]))).scalars().all()
+    same = next((a for a in waiting if sorted(a.invoice_ids or []) == invoice_ids), None)
+    if same:
+        return {"application_id": same.id, "status": same.status, "reused": True}
+    payload = _json_safe({**step, "funds_unlocked": step["amount"], "total_cost": step["cost"], "credit_score": score,
+                          "funding_gap": analysis["forecast"]["funding_gap_base"], "as_of": analysis["as_of"]})
+    needs_advisor = score < POLICY["human_review_required_below_score"]
+    row = FinancingApplication(
+        business_id=bid, offer_id=step["offer_id"], provider=step["provider"], product=step["product"], invoice_ids=invoice_ids,
+        payload_enc=encrypt_field(payload, "financing.payload"), created_by="agent",
+        status="pending_advisor_review" if needs_advisor else "pending_owner_approval",
+    )
+    db.add(row)
+    db.commit()
+    audit(db, "agent.financing_drafted", "agent:microflow", "agent", bid,
+          {"application_id": row.id, "offer_id": step["offer_id"], "invoice_ids": invoice_ids, "funds": step["amount"],
+           "cost": step["cost"], "status": row.status, "triggered_by": _actor(user)})
+    return {"application_id": row.id, "status": row.status, "reused": False}
+
+
+def _save_message_draft(db: Session, user: User, bid: int, draft: dict) -> dict:
+    key = hashlib.sha256(f"{draft['kind']}|{draft['key']}".encode()).hexdigest()
+    same = db.execute(select(AgentAction).where(AgentAction.business_id == bid, AgentAction.dedupe_key == key)).scalars().first()
+    if same:
+        return {"action_id": same.id, "kind": same.kind, "status": same.status, "reused": True}
+    payload = {k: draft[k] for k in ("title", "amount", "message")}
+    row = AgentAction(business_id=bid, kind=draft["kind"], dedupe_key=key, payload_enc=encrypt_field(payload, "agent.action"),
+                      status="pending_owner_approval", created_by="agent")
+    db.add(row)
+    db.commit()
+    audit(db, "agent.message_drafted", "agent:microflow", "agent", bid, {"action_id": row.id, "kind": row.kind, "triggered_by": _actor(user)})
+    return {"action_id": row.id, "kind": row.kind, "status": row.status, "reused": False}
+
+
+@app.post("/api/agent/run")
+def agent_run(business_id: int | None = Query(None), language: str = Query("ar", pattern="^(ar|en)$"),
+              user: User = Depends(require("agent:run")), db: Session = Depends(get_db)):
+    """One full mission: observe, analyse, decide, draft. Nothing is sent and nothing is approved here."""
+    bid = resolve_business(user, business_id)
+    analysis = analyse(db, bid)
+    ctx = AgentContext(analysis, db.get(Business, bid).name)
+    result = orchestrator.run_mission(ctx, language)
+    plan, forecast_, credit = rescue_for(bid, analysis), analysis["forecast"], analysis["credit"]
+    applications = [_save_financing_draft(db, user, bid, d, analysis) for d in ctx.drafts if d["kind"] == "financing_application"]
+    actions = [_save_message_draft(db, user, bid, d) for d in ctx.drafts if d["kind"] != "financing_application"]
+    steps = [
+        {"step": "observe", "summary": f"Balance EGP {forecast_['start_balance']:,.0f}; lowest point EGP {forecast_['min_balance_base']:,.0f} in the next {forecast_['weeks']} weeks"},
+        {"step": "analyse", "summary": f"Readiness score {credit['score']} ({credit['grade']}); {len(analysis['open'])} open invoices checked for late payment"},
+        {"step": "decide", "summary": f"{plan['plans_tried']:,} plans compared; chosen plan costs EGP {plan['plan']['total_cost']:,.0f} with {plan['plan']['shortfall_risk']:.0%} shortfall risk"},
+        {"step": "act", "summary": f"{len(actions)} messages and {len(applications)} financing application(s) drafted"},
+        {"step": "guardrail", "summary": "Every draft waits for a person; the agent has no tool to approve, send or pay"},
+    ]
+    decision = _json_safe({"actions": plan["actions"], "plan": plan["plan"], "trace": result["trace"]})
+    decision_hash = hashlib.sha256(json.dumps(decision, sort_keys=True).encode()).hexdigest()
     audit(db, "agent.run", _actor(user), user.role, bid,
-          {"steps": [s["step"] for s in plan["steps"]], "actions": [a["type"] for a in plan["actions"]], "decision_sha256": decision_hash})
-    return _json_safe({**plan, "alerts": result["forecast"]["alerts"], "drafted_applications": drafted, "decision_sha256": decision_hash})
+          {"planner": result["planner"], "model": result["model"], "tools": [t["tool"] for t in result["trace"]], "blocked": len(result["blocked"]),
+           "actions": [a["type"] for a in plan["actions"]], "decision_sha256": decision_hash})
+    return _json_safe({**result, "steps": steps, "actions": plan["actions"], "alerts": forecast_["alerts"], "drafted_applications": applications,
+                       "drafted_messages": actions, "decision_sha256": decision_hash})
+
+
+@app.get("/api/agent/actions")
+def list_actions(business_id: int | None = Query(None), user: User = Depends(require("agent:run")), db: Session = Depends(get_db)):
+    """The inbox of messages the agent drafted."""
+    bid = resolve_business(user, business_id)
+    rows = db.execute(select(AgentAction).where(AgentAction.business_id == bid).order_by(AgentAction.id)).scalars()
+    return _json_safe([{"id": r.id, "kind": r.kind, "status": r.status, "created_at": r.created_at, **decrypt_field(r.payload_enc, "agent.action")} for r in rows])
+
+
+def _decide_action(action_id: int, approve: bool, user: User, db: Session) -> dict:
+    row = db.get(AgentAction, action_id)
+    if row is None or row.business_id not in allowed_business_ids(user):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Action not found")
+    if row.status != "pending_owner_approval":
+        raise HTTPException(status.HTTP_409_CONFLICT, f"Action is already {row.status}")
+    row.status = "sent_to_sandbox_outbox" if approve else "rejected_by_owner"
+    row.decided_at, row.decided_by = datetime.now(timezone.utc), user.id
+    db.commit()
+    audit(db, "agent.message_approved" if approve else "agent.message_rejected", _actor(user), user.role, row.business_id,
+          {"action_id": row.id, "kind": row.kind})
+    return {"action_id": row.id, "status": row.status, "note": "Sandbox outbox: no real message leaves the system." if approve else None}
+
+
+@app.post("/api/agent/actions/{action_id}/approve")
+def approve_action(action_id: int, user: User = Depends(require("actions:approve")), db: Session = Depends(get_db)):
+    return _decide_action(action_id, True, user, db)
+
+
+@app.post("/api/agent/actions/{action_id}/reject")
+def reject_action(action_id: int, user: User = Depends(require("actions:approve")), db: Session = Depends(get_db)):
+    return _decide_action(action_id, False, user, db)
 
 
 @app.get("/api/financing/applications")
@@ -495,11 +671,27 @@ def list_applications(business_id: int | None = Query(None), user: User = Depend
     return _json_safe(out)
 
 
+@app.post("/api/financing/applications/{application_id}/advisor-review")
+def advisor_review(application_id: int, approve: bool = Query(True), user: User = Depends(require("financing:review")), db: Session = Depends(get_db)):
+    """Below the review score, the owner can only sign after an advisor has looked at the application."""
+    row = db.get(FinancingApplication, application_id)
+    if row is None or row.business_id not in allowed_business_ids(user):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Application not found")
+    if row.status != "pending_advisor_review":
+        raise HTTPException(status.HTTP_409_CONFLICT, f"Application is already {row.status}")
+    row.status = "pending_owner_approval" if approve else "rejected_by_advisor"
+    db.commit()
+    audit(db, "financing.advisor_reviewed", _actor(user), user.role, row.business_id, {"application_id": row.id, "supported": approve})
+    return {"application_id": row.id, "status": row.status}
+
+
 def _decide(application_id: int, approve: bool, user: User, db: Session) -> dict:
     row = db.get(FinancingApplication, application_id)
     if row is None or row.business_id not in allowed_business_ids(user):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Application not found")
-    if row.status != "pending_owner_approval":
+    if row.status == "pending_advisor_review" and approve:
+        raise HTTPException(status.HTTP_409_CONFLICT, "An advisor must review this application first")
+    if row.status not in ("pending_owner_approval", "pending_advisor_review"):
         raise HTTPException(status.HTTP_409_CONFLICT, f"Application is already {row.status}")
     payload = decrypt_field(row.payload_enc, "financing.payload")
     row.decided_at = datetime.now(timezone.utc)
@@ -536,10 +728,20 @@ def reject_application(application_id: int, user: User = Depends(require("financ
 @app.post("/api/agent/ask")
 def agent_ask(body: AskIn, user: User = Depends(require("agent:ask")), db: Session = Depends(get_db)):
     bid = resolve_business(user, body.business_id)
-    r = analyse(db, bid)
-    ans = copilot.answer_question(body.question, r["forecast"], r["credit"], r["financing"], r["open"])
-    audit(db, "agent.question", _actor(user), user.role, bid, {"intent": ans["intent"], "question_sha256": hashlib.sha256(body.question.encode()).hexdigest()})
-    return ans
+    analysis = analyse(db, bid)
+    result = orchestrator.ask(AgentContext(analysis, db.get(Business, bid).name), body.question)
+    if "rescue" in analysis:
+        cache.set(f"analysis:{bid}", analysis)
+    audit(db, "agent.question", _actor(user), user.role, bid,
+          {"planner": result["planner"], "intent": result["intent"], "tools": [t["tool"] for t in result["trace"]], "blocked": len(result["blocked"]),
+           "question_sha256": hashlib.sha256(body.question.encode()).hexdigest()})
+    return _json_safe(result)
+
+
+@app.get("/api/platform")
+def platform(user: User = Depends(get_current_user)):  # noqa: ARG001
+    """How each part of the system maps to Huawei Cloud, and what is running right now."""
+    return {"llm": llm.status(), "services": platform_status()}
 
 
 @app.get("/api/model/metrics")

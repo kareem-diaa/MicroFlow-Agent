@@ -1,0 +1,4 @@
+* text=auto
+# The model version is a hash of the file, so its bytes must be the same on every machine.
+models/*.json -text
+*.sh text eol=lf

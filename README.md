@@ -1,180 +1,119 @@
-# MicroFlow Agent — Autonomous Cash-Flow & Financing Agent for SMEs
+# MicroFlow AI
 
-**Team FlowOps · ElSewedy University of Technology (SUTech) · AI Hackathon 2026 (AOU AI Summit) · Track 2: Agentic AI & Autonomous Intelligent Systems**
+**An AI agent that tells a small business it will run out of cash weeks before it happens, and prepares the cheapest way out.**
 
-MicroFlow Agent helps small-business owners see a cash crisis weeks before it happens and act on it. It reads the documents an Egyptian SME already has (bank statements, e-invoices, even informal Arabic/English receipt notes), predicts when each customer will actually pay, forecasts cash 13 weeks ahead, explains a credit score factor by factor, finds the cheapest financing that closes the gap and drafts the application. Nothing is submitted without the owner's approval.
+Huawei ICT Competition 2026–2027 · Innovation Competition · Topic 1: AI applications powered by Huawei Cloud
+Elsewedy University of Technology (SUT), Egypt
 
-## Project status — what is built and what is next
+![Cash before and after the plan](docs/images/cash_before_after.png)
 
-> **Honest scope.** The current release (**v0.1 MVP**, October 2026, first built for the 2026 Shenzhen International FinTech Competition) runs a **fixed, rule-based agent workflow** and keyword-based Q&A. The **LLM-driven multi-agent layer is the hackathon build** and lives on the `hackathon` branch. All data and lenders are synthetic; no real money moves.
+## The problem
 
-| | Capability | Where it lives |
+Mona sells bakery supplies in Cairo. Her business makes a profit, but hotels and hospitals pay her weeks late, and salaries do not wait. She finds out on the day the money is missing, and then the only quick answer is an expensive loan.
+
+*Mona and her business are fictional. All data in this repository is synthetic.*
+
+## What the agent does
+
+| | Step | Result for the sample business |
 |---|---|---|
-| ✅ Built | Document ingestion (CSV/PDF statements; XML/JSON/PDF invoices; Arabic text), XXE-safe, 5 MB cap | `backend/parser.py` |
-| ✅ Built | Field-level AES-256-GCM encryption, JWT, RBAC, tenant isolation, hash-chained audit log | `backend/security.py`, `backend/main.py` |
-| ✅ Built | XGBoost payment-delay model (test MAE 6.46 days vs 7.70 baseline) | `backend/ai_engine.py` |
-| ✅ Built | Explainable 7-factor credit scorecard + policy checks | `backend/ai_engine.py` |
-| ✅ Built | 13-week cash forecast (base + stress) with alerts; financing matcher (cost per EGP 1,000) | `backend/copilot.py` |
-| ✅ Built | Fixed workflow: observe → analyse → decide → draft → owner approval → sandbox lender | `backend/copilot.py` → `agent_plan`, `POST /api/agent/run` |
-| 🔨 Hackathon | LLM orchestrator with tool calling (plan → act → observe → re-plan); existing modules exposed as typed tools | `hackathon` branch |
-| 🔨 Hackathon | Specialist agents: cash-flow, collections (Arabic payment reminders), financing, guardrail | `hackathon` branch |
-| 🔨 Hackathon | Memory of past decisions and owner preferences; proactive daily monitoring | `hackathon` branch |
-| 🔨 Hackathon | LLM-based Arabic / Egyptian-dialect conversation replacing keyword Q&A | `hackathon` branch |
+| 1 | **Reads** what an Egyptian business already has | E-invoices, bank statements, Paymob, Excel, WhatsApp |
+| 2 | **Predicts** when each customer will really pay | 6.5 days average error on unseen synthetic invoices |
+| 3 | **Forecasts** cash for 13 weeks | The balance goes below zero in week 1 |
+| 4 | **Compares** about 204,000 ways to fix it | Free actions first, borrowing last |
+| 5 | **Drafts** the messages and the application | 5 reminders in Egyptian Arabic, 1 supplier request, 1 application |
+| 6 | **Waits** for people | Nothing is sent without the owner |
 
-**Guardrails that will not change:** the LLM plans, but every number comes from the deterministic, tested tools; any action that leaves the system (a reminder, a financing application) needs the owner's explicit approval; every agent step is written to the tamper-evident audit log.
+## Our strongest feature: the Cash Rescue Plan
 
-**Demo:** https://microflow-agent.streamlit.app/ · **Video:** https://youtu.be/OxxvpkEObDQ
+![Cost comparison](docs/images/cost_comparison.png)
 
-## Quick start (local, ~3 minutes)
+A loan would solve Mona's problem for EGP 28,232. The agent reaches the same safety target for **EGP 1,980**: it reminds customers about 18 invoices, asks suppliers for two more weeks on 20% of each bill, and sells one invoice to a factoring company. If suppliers say no, plan B is ready for EGP 4,830. [How it works](docs/RESCUE_PLAN.md)
 
-Requires Python 3.11+.
+## Huawei technology
+
+![Architecture on Huawei Cloud](docs/images/architecture_huawei.png)
+
+| Huawei service | Job in MicroFlow AI | Stage |
+|---|---|---|
+| **ModelArts Studio (MaaS)** | Language model that plans and explains | Code ready, needs a key |
+| **DEW (KMS)** | Protects the master encryption key | Code ready |
+| **OBS** | Keeps encrypted copies of original files | Code ready |
+| **DCS for Redis** | Encrypted cache | Code ready, Terraform written |
+| **RDS for PostgreSQL** | Encrypted business data in AF-Cairo | Terraform written |
+| **ECS and VPC** | Application server and private network | Terraform written |
+| **CodeArts Agent** | Four skills and an MCP server to build and operate the system | Written |
+| **LTS and Cloud Eye** | Logs and alarms | Planned |
+
+Nothing is deployed on Huawei Cloud yet, and "written" means not yet run there. [Details and reasons](docs/HUAWEI_CLOUD.md)
+
+## An agent you can trust with money
+
+![Agent loop](docs/images/agent_loop.png)
+
+- **The model plans, tested code calculates.** Any number that no tool produced is rejected.
+- **It has no tool to approve, send or pay.** Below a score of 60, an advisor must review before the owner can sign.
+- **Customer names never reach the language model.** It sees "Customer 3".
+- **It works without a model.** If MaaS fails, an offline planner uses the same tools.
+
+[Agent design](docs/AGENT.md) · [Security](docs/SECURITY.md) · [Egyptian data sources](docs/CONNECTORS.md)
+
+## Run it
+
+Python 3.11 or newer.
 
 ```bash
 pip install -r requirements.txt
-python scripts/generate_samples.py              # synthetic demo dataset
-uvicorn backend.main:app --port 8000            # terminal 1: API  (docs at http://localhost:8000/docs)
-streamlit run frontend/app.py --server.port 8501   # terminal 2: dashboard at http://localhost:8501
+streamlit run streamlit_app.py
 ```
 
-Or run `./run_local.sh` to do all of the above.
+Sign in as the owner (the demo password is filled in), press **Load the demo business**, and open **Rescue plan**.
 
-**Demo walkthrough (dashboard):**
-1. Sign in as **SME owner – Al-Nour Bakery Supplies** (password `Demo@2026!`).
-2. Tab 1: click **Load bundled demo dataset** (2 statements as CSV + PDF, invoices as XML, JSON and PDF).
-3. Tab 2: **Generate credit dossier** — score, grade, factor contributions, policy checks.
-4. Tab 3: cash-flow runway chart with base/stress scenarios and alerts.
-5. Tab 4: **Run the copilot agent** (today: the fixed v0.1 workflow) → reasoning trace → financing draft → **Approve & submit** → sandbox provider response. Ask questions in English or Arabic.
-6. Tab 5: audit log, **Verify hash chain integrity**, and the raw ciphertext the database stores.
-7. Sign out and sign in as **Advisor**, **Bank auditor** or the **other tenant** to see role and tenant restrictions.
-
-### Docker (Postgres + Redis + API + dashboard)
+**To use a real language model**, copy `.env.example` to `.env`, add `MAAS_API_KEY` or `GEMINI_API_KEY`, and check it:
 
 ```bash
-cp .env.example .env   # fill in MICROFLOW_MASTER_KEY, MICROFLOW_JWT_SECRET, POSTGRES_PASSWORD
-docker compose up --build
+python scripts/check_llm.py
 ```
 
-Cloud Run: `gcloud run deploy microflow-api --source . --set-env-vars DATABASE_URL=...,MICROFLOW_MASTER_KEY=...` (store secrets in Secret Manager in production).
-
-### Tests and execution evidence
+**To check our claims:**
 
 ```bash
-python -m pytest -q                    # 22 tests: parsers, model, encryption, audit chain, RBAC, tenant isolation, full flow
-python scripts/run_sandbox_demo.py     # regenerates evidence/ (sandbox operation logs)
+python -m pytest -q                    # tests
+python scripts/evaluate_agent.py       # 20 questions, 10 attacks, 1 full mission
+python scripts/run_sandbox_demo.py     # full run and 15 security tests, saved in evidence/
 ```
 
----
-
-## Architecture
-
-### Current MVP (v0.1, built)
-![MicroFlow Agent v0.1 architecture](diagram.png)
-
-### Target agentic architecture (hackathon build)
-![MicroFlow Agent target multi-agent architecture](docs/diagrams/target_agentic_architecture.png)
-
-*Green = existing MVP modules reused as agent tools · Blue = new agentic layer · Red = human and safety controls.*
-
-<details>
-<summary>Text version of the v0.1 pipeline</summary>
+## Repository
 
 ```
- Statements (PDF/CSV/text)   E-invoices (XML/JSON/PDF)
-              │                        │
-              ▼                        ▼
-   ┌──────────────────────────────────────────────┐
-   │ Ingestion (parser.py)                        │  magic-byte type check, 5 MB cap,
-   │  XXE-safe XML · PDF text · CSV · Arabic text │  DTD/entity rejection, field validation
-   └──────────────────────────────────────────────┘
-              │ AES-256-GCM envelope encryption per field (security.py)
-              ▼
-   ┌──────────────────────────────────────────────┐
-   │ PostgreSQL / SQLite (database.py)            │  amounts, names, tax ids stored as ciphertext
-   └──────────────────────────────────────────────┘
-              │ decrypt in memory, scoped to one tenant
-              ▼
-   ┌──────────────────────────────────────────────┐
-   │ AI engine (ai_engine.py)                     │
-   │  XGBoost delay model → expected pay dates    │
-   │  7-factor explainable credit scorecard       │
-   │  policy checks (history, affordability, HITL)│
-   └──────────────────────────────────────────────┘
-              ▼
-   ┌──────────────────────────────────────────────┐
-   │ Copilot (copilot.py)                         │
-   │  13-week forecast (base/stress) + alerts     │
-   │  financing matcher (cost-ranked)             │
-   │  agent plan · NL Q&A (EN/AR)                 │
-   └──────────────────────────────────────────────┘
-              ▼
-   FastAPI (main.py): JWT auth · RBAC · tenant scoping · hash-chained audit log
-              ▼
-   Streamlit dashboard (frontend/app.py)  ·  sandbox NBFI provider (simulated)
+backend/            API, forecast, late-payment model, score, rescue plan
+  agent/            language model gateway, tools, guard, agent loop, MCP server
+  connectors/       Egyptian data sources
+  cloud/            Huawei KMS and OBS adapters, service map
+frontend/           dashboard
+.codeartsdoer/      Huawei CodeArts Agent skills and MCP settings
+infra/huawei/       Terraform for Huawei Cloud
+data/samples/       synthetic files
+scripts/            demo run, evaluation, charts, diagrams
+evidence/           results of those scripts
+docs/               design documents; archive/ holds v0.1
+tests/
 ```
-</details>
 
-## Key results on the demo dataset
+## What is real and what is not
 
-| Metric | Value |
-|---|---|
-| Delay model (XGBoost) test MAE | 6.46 days vs 7.70 for the buyer-average baseline (16% better) |
-| Credit score | 57.9 / 100 (grade C) — flagged for advisor review (< 60) |
-| Cash alert | Balance turns negative in week 1 (payroll lands before collections) |
-| Funding gap to 7-day buffer | EGP ~392k |
-| Agent recommendation | Factor 4 invoices with NileFactor: EGP 414,630 unlocked for EGP 17,332 (vs EGP 37,355 for a 6-month loan) |
-| Security tests | 12 / 12 passed (`evidence/security_tests.json`) |
-
-## Data and honesty notes
-
-- **All data is synthetic.** Businesses, buyers and providers (NileFactor, Delta Receivables Finance, Cairo Micro Lending) are fictional; the provider is a deterministic sandbox and no real money moves.
-- The delay model is trained on a simulation of B2B payment behaviour (`ai_engine.generate_training_data`). With real ledgers it retrains on the same feature columns.
-- Policy parameters in `backend/config.py` (`POLICY`) are illustrative and editable. The simplified-tax-regime flag is an indicator, not tax advice.
-- Demo users and password are seeded for judging only (`MICROFLOW_SEED_DEMO=0` disables them).
-
-## API reference (main endpoints)
-
-| Method | Path | Permission |
-|---|---|---|
-| POST | `/api/auth/login` | public |
-| POST | `/api/upload-statement`, `/api/upload-invoice` | `data:upload` (owner) |
-| POST | `/api/demo/load-samples` | `data:upload` |
-| GET | `/api/invoices` | `data:read` |
-| POST | `/api/score-credit` · GET `/api/credit-dossier` | `credit:score` · `credit:read` |
-| POST | `/api/forecast-cashflow` | `forecast:run` |
-| GET | `/api/financing/offers`, `/api/financing/applications` | `financing:read` |
-| POST | `/api/agent/run`, `/api/agent/ask` | `agent:run`, `agent:ask` |
-| POST | `/api/financing/applications/{id}/approve` · `/reject` | `financing:approve` (owner only) |
-| GET | `/api/audit-logs` · `/api/audit-logs/verify` | own scope · `audit:verify` (auditor) |
-
-Interactive docs: `http://localhost:8000/docs`.
-
-## Repository layout
-
-```
-backend/   config, database, security, parser, ai_engine, copilot, cache, main (API)
-frontend/  app.py (Streamlit dashboard)
-scripts/   generate_samples.py, run_sandbox_demo.py
-tests/     pytest suite
-data/samples/   synthetic statements and invoices
-evidence/  sandbox operation logs (MVP v0.1)
-docs/      technical documentation, security self-assessment
-```
+- The business, its customers and the lenders are invented. No real money or message moves.
+- The late-payment model learned from simulated payment behaviour. Real ledgers are the next test.
+- How people react to reminders and requests is our assumption, listed in [the plan document](docs/RESCUE_PLAN.md).
+- The readiness score uses weights we chose. It is not a credit rating.
 
 ## Team
 
-**Team FlowOps** — ElSewedy University of Technology (SUTech), Faculty of Computer Engineering Technology, Cairo, Egypt
+| Name | Role |
+|---|---|
+| Ahmed Mohamed | Team leader |
+| Mostafa Abdelhamed | Team member |
+| Kareem Diaa | Team member |
+| Maryam Adel | Instructor |
 
-- Kareem Diaa Helal — Team Leader
-- Ahmed Mohamed Elsayed Mohamed
-- Mostafa Abdelhamed Mahmoud
-
-**Academic supervisor:** Prof. Dr. Rehab Farouk Abdelkader
-
-## Project history
-
-- **v0.1 (Oct 2026):** MVP built for the 2026 Shenzhen International FinTech Competition (International Track, Topic E: SME Finance Copilot) under the name *MicroFlow AI*. Its documents are kept in `docs/` as a record.
-- **v0.2 (Dec 2026, in progress):** MicroFlow Agent, the agentic multi-agent version, for AI Hackathon 2026.
-
-## License
-
-MIT for the team's code. Third-party libraries keep their own licenses (FastAPI MIT, XGBoost Apache-2.0, PyMuPDF AGPL-3.0, Streamlit Apache-2.0, cryptography Apache-2.0/BSD).
+The project began as MicroFlow AI v0.1 in October 2026 and was later shown as "MicroFlow Agent". A [video of v0.1](https://youtu.be/OxxvpkEObDQ) shows that first version.

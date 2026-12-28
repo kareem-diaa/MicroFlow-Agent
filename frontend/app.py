@@ -16,7 +16,7 @@ DEMO_USERS = {
     "SME owner - Delta Textiles (other tenant)": "owner@delta.example",
 }
 
-st.set_page_config(page_title="MicroFlow Agent", page_icon="💧", layout="wide")
+st.set_page_config(page_title="MicroFlow AI", page_icon="💧", layout="wide")
 st.markdown(
     """
     <style>
@@ -24,9 +24,11 @@ st.markdown(
       .mf-kpi {border:1px solid rgba(128,128,128,.25); border-radius:10px; padding:14px 16px;}
       .mf-kpi h4 {margin:0; font-size:.8rem; opacity:.7; font-weight:500;}
       .mf-kpi p {margin:2px 0 0; font-size:1.5rem; font-weight:650;}
-      .sev-critical {border-left:5px solid #d9363e; padding:6px 10px; margin:4px 0; background:rgba(217,54,62,.08);}
-      .sev-warning  {border-left:5px solid #e8a33d; padding:6px 10px; margin:4px 0; background:rgba(232,163,61,.08);}
-      .sev-info     {border-left:5px solid #3d7be8; padding:6px 10px; margin:4px 0; background:rgba(61,123,232,.06);}
+      .sev-critical, .sev-warning, .sev-info {border-radius:8px; padding:7px 12px; margin:5px 0;}
+      .sev-critical {background:rgba(217,54,62,.12);}
+      .sev-warning  {background:rgba(232,163,61,.14);}
+      .sev-info     {background:rgba(61,123,232,.09);}
+      .mf-msg {white-space:pre-wrap; border-radius:8px; padding:10px 14px; background:rgba(128,128,128,.10); font-size:.92rem;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -38,7 +40,7 @@ def call(method: str, path: str, **kwargs):
     if st.session_state.get("token"):
         headers["Authorization"] = f"Bearer {st.session_state.token}"
     try:
-        r = requests.request(method, f"{API}{path}", headers=headers, timeout=60, **kwargs)
+        r = requests.request(method, f"{API}{path}", headers=headers, timeout=120, **kwargs)
     except requests.ConnectionError:
         st.error(f"Cannot reach the API at {API}. Start it with: uvicorn backend.main:app --port 8000")
         st.stop()
@@ -63,8 +65,8 @@ def egp(x) -> str:
 # Sidebar: login
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.title("💧 MicroFlow Agent")
-    st.caption("Autonomous cash-flow & financing agent · sandbox demo")
+    st.title("💧 MicroFlow AI")
+    st.caption("Sees a cash shortage weeks ahead and prepares the way out. Synthetic data, sandbox lenders.")
     if "token" not in st.session_state:
         who = st.selectbox("Sign in as", list(DEMO_USERS))
         pw = st.text_input("Password", type="password", value="Demo@2026!")
@@ -97,69 +99,310 @@ perms = set(me["permissions"])
 P = {"business_id": BID}
 st.header(biz_name)
 
-tabs = st.tabs(["1 · Upload & Ingestion", "2 · Credit Dossier", "3 · Cash-Flow Runway", "4 · Copilot Agent", "5 · Security Audit Vault"])
+PLANNED, BASELINE = "#257de0", "#ec4647"
+STAGE = {"ready": "✅ Ready", "written": "📝 Written, not run on Huawei yet", "planned": "🗓️ Planned"}
+LEVERS = {
+    "send_reminders": ("📨", "Remind customers"),
+    "extend_supplier_terms": ("🤝", "Ask suppliers for time"),
+    "offer_early_payment_discount": ("🏷️", "Offer an early-payment discount"),
+    "factor_invoices": ("🧾", "Sell an invoice to a factoring company"),
+    "take_loan": ("🏦", "Take a loan"),
+}
+
+
+def pct(x) -> str:
+    return "-" if x is None else f"{x:.0%}"
+
+
+def lever_text(a: dict) -> str:
+    kind = a["type"]
+    if kind == "send_reminders":
+        return f"{len(a['invoice_numbers'])} invoices worth {egp(a['amount'])}"
+    if kind == "extend_supplier_terms":
+        return f"{a['weeks']} more weeks on {a['share']:.0%} of each bill, about {egp(a['weekly_amount'])} a week"
+    if kind == "offer_early_payment_discount":
+        return f"{a['discount_rate']:.0%} off invoice {a['invoice_numbers'][0]} if {a['buyer_name']} pays within {a['pay_within_days']} days"
+    if kind == "factor_invoices":
+        return f"{', '.join(a['invoice_numbers'])}: {egp(a['amount'])} now, {a['yearly_rate']:.0%} a year, with {a['provider']}"
+    return f"{egp(a['amount'])} for {a['months']} months at {a['yearly_rate']:.0%} a year, with {a['provider']}"
+
+
+def cash_chart(plan: dict, after: dict, after_name: str):
+    """Expected balance before and after, with the 80% range of the plan."""
+    before = plan["before"]
+    lines = pd.DataFrame(
+        [{"week": w, "balance": v, "case": "Do nothing"} for w, v in zip(plan["weeks"], before["expected_path"])]
+        + [{"week": w, "balance": v, "case": after_name} for w, v in zip(plan["weeks"], after["expected_path"])]
+    )
+    band = pd.DataFrame({"week": plan["weeks"], "low": after["p10"], "high": after["p90"]})
+    area = alt.Chart(band).mark_area(opacity=0.15, color=PLANNED).encode(x=alt.X("week:T", title=None), y=alt.Y("low:Q", title="Closing balance (EGP)"), y2="high:Q")
+    line = alt.Chart(lines).mark_line(strokeWidth=2.5, point=alt.OverlayMarkDef(size=45)).encode(
+        x="week:T", y="balance:Q",
+        color=alt.Color("case:N", title=None, scale=alt.Scale(domain=["Do nothing", after_name], range=[BASELINE, PLANNED]), legend=alt.Legend(orient="top")),
+        tooltip=[alt.Tooltip("week:T"), "case", alt.Tooltip("balance:Q", format=",.0f")],
+    )
+    zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="gray", strokeDash=[4, 4]).encode(y="y:Q")
+    return (area + zero + line).properties(height=340)
+
+
+tabs = st.tabs(["1 · Connect data", "2 · Cash forecast", "3 · Rescue plan", "4 · Agent and approvals", "5 · Readiness score", "6 · Security", "7 · Huawei Cloud"])
 
 # ---------------------------------------------------------------------------
-# 1. Ingestion
+# 1. Connect data
 # ---------------------------------------------------------------------------
 with tabs[0]:
     if "data:upload" not in perms:
-        st.info("Your role cannot upload data (read-only).")
+        st.info("Your role cannot upload data.")
     else:
-        c1, c2 = st.columns(2)
-        with c1:
-            st.subheader("Bank statements")
-            st.caption("PDF statement, CSV export, or informal text/chat receipts (English or Arabic)")
-            f = st.file_uploader("Statement", type=["pdf", "csv", "txt"], key="stmt")
-            if f and st.button("Ingest statement"):
-                data, err = call("POST", "/api/upload-statement", params=P, files={"file": (f.name, f.getvalue())})
-                if err:
-                    st.error(err)
-                else:
-                    st.success(data)
-        with c2:
-            st.subheader("E-invoices")
-            st.caption("XML batch, JSON, or PDF invoice")
-            f2 = st.file_uploader("Invoice file", type=["xml", "json", "pdf"], key="inv")
-            if f2 and st.button("Ingest invoices"):
-                data, err = call("POST", "/api/upload-invoice", params=P, files={"file": (f2.name, f2.getvalue())})
-                if err:
-                    st.error(err)
-                else:
-                    st.success(data)
-        st.divider()
-        if st.button("Load bundled demo dataset (synthetic)", type="primary"):
+        if st.button("Load the demo business (synthetic)", type="primary"):
             data, err = call("POST", "/api/demo/load-samples")
             if err:
                 st.error(err)
             else:
                 st.success(f"Loaded {len(data['files'])} files")
-                st.dataframe(pd.DataFrame(data["files"]), width="stretch")
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            st.subheader("Egyptian sources")
+            st.caption("ETA e-invoice, Paymob, Excel ledger, bank and InstaPay messages, WhatsApp export. The source is detected from the file.")
+            f = st.file_uploader("File", type=["json", "csv", "xlsx", "txt"], key="conn")
+            if f and st.button("Detect and import"):
+                data, err = call("POST", "/api/connectors/import", params=P, files={"file": (f.name, f.getvalue())})
+                if err:
+                    st.error(err)
+                else:
+                    n = data.get("invoices_added", data.get("transactions_added", 0))
+                    st.success(f"{data['connector_name']}: {n} new records")
+                    for w in data["warnings"]:
+                        st.warning(w)
+        with c2:
+            st.subheader("Bank statement")
+            st.caption("PDF or CSV statement, or receipt notes in Arabic or English.")
+            f = st.file_uploader("Statement", type=["pdf", "csv", "txt"], key="stmt")
+            if f and st.button("Import statement"):
+                data, err = call("POST", "/api/upload-statement", params=P, files={"file": (f.name, f.getvalue())})
+                if err:
+                    st.error(err)
+                else:
+                    st.success(f"{data['transactions_added']} transactions added")
+        with c3:
+            st.subheader("Invoices")
+            st.caption("XML batch, JSON or PDF invoice.")
+            f = st.file_uploader("Invoice file", type=["xml", "json", "pdf"], key="inv")
+            if f and st.button("Import invoices"):
+                data, err = call("POST", "/api/upload-invoice", params=P, files={"file": (f.name, f.getvalue())})
+                if err:
+                    st.error(err)
+                else:
+                    st.success(f"{data['invoices_added']} invoices added")
+        with st.expander("Supported Egyptian sources"):
+            data, err = call("GET", "/api/connectors")
+            if data:
+                st.dataframe(pd.DataFrame(data)[["name", "formats", "produces", "basis"]], hide_index=True, width="stretch")
     if "data:read" in perms:
         invs, err = call("GET", "/api/invoices", params=P)
         if invs:
-            st.subheader("Invoices (decrypted for your role)")
+            st.subheader("Open invoices and when they will really be paid")
             df = pd.DataFrame(invs)
             st.dataframe(
-                df[["invoice_number", "buyer_name", "buyer_sector", "amount", "issue_date", "due_date", "paid_date", "status",
-                    "predicted_delay_days", "expected_collection_date"]],
+                df[df["status"] == "open"][["invoice_number", "buyer_name", "amount", "due_date", "predicted_delay_days", "expected_collection_date"]],
                 width="stretch", hide_index=True,
             )
 
 # ---------------------------------------------------------------------------
-# 2. Credit dossier
+# 2. Cash forecast
 # ---------------------------------------------------------------------------
 with tabs[1]:
-    if "credit:score" in perms and st.button("Generate / refresh credit dossier", type="primary"):
+    if "forecast:run" not in perms:
+        st.info("Your role cannot run forecasts.")
+    else:
+        fc, err = call("POST", "/api/forecast-cashflow", params=P)
+        if err:
+            st.warning(err)
+        else:
+            c = st.columns(4)
+            kpi(c[0], "Balance today", egp(fc["start_balance"]))
+            kpi(c[1], "Lowest balance expected", egp(fc["min_balance_base"]))
+            kpi(c[2], "If customers pay 3 weeks later", egp(fc["min_balance_stress"]))
+            kpi(c[3], "Missing for a 7-day buffer", egp(fc["funding_gap_base"]))
+            names = {"base": "Expected", "stress": "Customers pay later"}
+            df = pd.DataFrame([{"week": r["week_start"], "case": names[k], "balance": r["closing_balance"]} for k, rows in fc["scenarios"].items() for r in rows])
+            line = alt.Chart(df).mark_line(point=True, strokeWidth=2.5).encode(
+                x=alt.X("week:T", title=None),
+                y=alt.Y("balance:Q", title="Closing balance (EGP)"),
+                color=alt.Color("case:N", title=None, scale=alt.Scale(domain=list(names.values()), range=[PLANNED, BASELINE]), legend=alt.Legend(orient="top")),
+                tooltip=[alt.Tooltip("week:T"), "case", alt.Tooltip("balance:Q", format=",.0f")],
+            )
+            zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="gray", strokeDash=[4, 4]).encode(y="y:Q")
+            st.altair_chart((zero + line).properties(height=340), width="stretch")
+            st.markdown("#### Alerts")
+            for a in [x for x in fc["alerts"] if x["severity"] != "info"]:
+                st.markdown(f"<div class='sev-{a['severity']}'>{a['message']}</div>", unsafe_allow_html=True)
+            overdue = [x["message"] for x in fc["alerts"] if x["severity"] == "info"]
+            if overdue:
+                with st.expander(f"{len(overdue)} overdue invoices"):
+                    st.markdown("\n".join(f"- {m}" for m in overdue))
+            with st.expander("Week by week, and the assumptions"):
+                st.dataframe(pd.DataFrame(fc["scenarios"]["base"]), hide_index=True, width="stretch")
+                st.markdown("\n".join(f"- {a}" for a in fc["assumptions"]))
+
+# ---------------------------------------------------------------------------
+# 3. Rescue plan
+# ---------------------------------------------------------------------------
+with tabs[2]:
+    if "forecast:run" not in perms:
+        st.info("Your role cannot build a rescue plan.")
+    else:
+        rp, err = call("GET", "/api/rescue-plan", params=P)
+        if err:
+            st.warning(err)
+        elif not rp["needed"]:
+            st.success("Cash stays positive for the next 13 weeks. No borrowing is needed.")
+        else:
+            plan, before = rp["plan"], rp["before"]
+            c = st.columns(4)
+            kpi(c[0], "Cost of the plan", egp(plan["total_cost"]))
+            kpi(c[1], "Money borrowed", egp(plan["borrowed"]))
+            kpi(c[2], "Chance of running out of cash", f"{pct(before['shortfall_risk'])} → {pct(plan['shortfall_risk'])}")
+            kpi(c[3], "Lowest balance", f"{egp(before['lowest_balance'])} → {egp(plan['lowest_balance'])}")
+            if not rp["meets_target"]:
+                st.warning("This is the best plan found, but it does not reach the safety target. Talk to an advisor.")
+            st.altair_chart(cash_chart(rp, plan, "Rescue plan"), width="stretch")
+            st.caption(f"Shaded: 80% of {rp['simulations']:,} simulations of when customers pay. {rp['plans_tried']:,} plans were compared; the cheapest safe one is shown.")
+            st.markdown("#### The steps")
+            for n, a in enumerate(rp["actions"], start=1):
+                icon, title = LEVERS[a["type"]]
+                st.markdown(f"{n}. {icon} **{title}**: {lever_text(a)}. Cost: **{egp(a['cost'])}**")
+            left, right = st.columns(2)
+            with left:
+                st.markdown("#### Compared with other ways")
+                st.dataframe(pd.DataFrame([{"Option": a["name"], "Cost": egp(a["total_cost"]), "Borrowed": egp(a["borrowed"]), "Risk": pct(a["shortfall_risk"]),
+                                            "Safe enough": "Yes" if a["meets_target"] else "No"} for a in rp["alternatives"]]), hide_index=True, width="stretch")
+            with right:
+                st.markdown("#### If people say no")
+                st.dataframe(pd.DataFrame([{"Case": s["case"], "Lowest balance": egp(s["lowest_balance"]), "Risk": pct(s["shortfall_risk"])} for s in rp["sensitivity"]]),
+                             hide_index=True, width="stretch")
+                if rp.get("plan_b"):
+                    st.caption(f"Plan B if suppliers refuse: {egp(rp['plan_b']['total_cost'])}, risk {pct(rp['plan_b']['shortfall_risk'])}.")
+            st.markdown("#### Try your own idea")
+            w = st.columns(4)
+            body = {
+                "send_reminders": w[0].checkbox("Send reminders", value=True),
+                "supplier_share": w[1].slider("Supplier bills paid 2 weeks later (%)", 0, 20, 10, 5) / 100,
+                "factor_invoices": w[2].multiselect("Invoices to factor", next((a["invoice_numbers"] for a in rp["actions"] if a["type"] == "factor_invoices"), [])
+                                                    + [i for a in rp.get("plan_b", {}).get("actions", []) if a["type"] == "factor_invoices" for i in a["invoice_numbers"]]),
+                "loan_amount": float(w[3].number_input("Loan (EGP)", 0, 400_000, 0, 10_000)),
+            }
+            body["factor_invoices"] = list(dict.fromkeys(body["factor_invoices"]))
+            trial, err = call("POST", "/api/what-if", params=P, json=body)
+            if err:
+                st.warning(err)
+            else:
+                t = trial["after"]
+                st.info(f"Cost {egp(t['total_cost'])} · lowest balance {egp(t['lowest_balance'])} · chance of running out {pct(t['shortfall_risk'])}")
+            with st.expander("What this plan assumes"):
+                st.markdown("\n".join(f"- {a}" for a in rp["assumptions"]))
+
+# ---------------------------------------------------------------------------
+# 4. Agent and approvals
+# ---------------------------------------------------------------------------
+with tabs[3]:
+    if "agent:run" in perms:
+        platform, _ = call("GET", "/api/platform")
+        if platform:
+            st.caption(f"Planner: **{platform['llm']['label']}** ({platform['llm']['model']}). The planner chooses tools; tested code does every calculation.")
+        lang = st.radio("Message language", ["Egyptian Arabic", "English"], horizontal=True)
+        if st.button("Run the agent", type="primary"):
+            with st.spinner("The agent is working"):
+                res, err = call("POST", "/api/agent/run", params={**P, "language": "ar" if lang == "Egyptian Arabic" else "en"})
+            if err:
+                st.error(err)
+            else:
+                st.session_state.agent = res
+        res = st.session_state.get("agent")
+        if res:
+            st.success(res["answer"])
+            left, right = st.columns(2)
+            with left:
+                st.markdown("#### What it did")
+                for s in res["steps"]:
+                    st.markdown(f"**{s['step'].capitalize()}**: {s['summary']}")
+            with right:
+                st.markdown("#### Tools it called")
+                for t in res["trace"]:
+                    st.markdown(f"{'✅' if t['ok'] else '⛔'} `{t['tool']}`" + ("" if t["ok"] else f" refused: {t['error']}"))
+                st.caption(f"Numbers verified: {'yes' if res['numbers_verified'] else 'no'} · blocked attempts: {len(res['blocked'])} · decision hash `{res['decision_sha256'][:16]}…`")
+            for n in res["notes"]:
+                st.caption(n)
+        inbox, err = call("GET", "/api/agent/actions", params=P)
+        waiting = [m for m in inbox or [] if m["status"] == "pending_owner_approval"]
+        if inbox:
+            st.markdown(f"#### Messages waiting for the owner ({len(waiting)})")
+            for m in waiting:
+                with st.container(border=True):
+                    st.markdown(f"**{m['title']}**" + (f" · {egp(m['amount'])}" if m["amount"] else ""))
+                    direction = "rtl" if any("\u0600" <= ch <= "\u06ff" for ch in m["message"][:20]) else "ltr"
+                    safe = m["message"].replace("&", "&amp;").replace("<", "&lt;")
+                    st.markdown(f"<div class='mf-msg' dir='{direction}'>{safe}</div>", unsafe_allow_html=True)
+                    if "actions:approve" in perms:
+                        b1, b2, _ = st.columns([1, 1, 4])
+                        for col, label, verb in ((b1, "Approve", "approve"), (b2, "Reject", "reject")):
+                            if col.button(label, key=f"m{verb}{m['id']}", type="primary" if verb == "approve" else "secondary"):
+                                _, e = call("POST", f"/api/agent/actions/{m['id']}/{verb}")
+                                if e:
+                                    st.error(e)
+                                else:
+                                    st.rerun()
+            done = len(inbox) - len(waiting)
+            if done:
+                st.caption(f"{done} already decided. Approved messages go to a sandbox outbox; nothing real is sent.")
+    if "financing:read" in perms:
+        apps, err = call("GET", "/api/financing/applications", params=P)
+        if apps:
+            st.markdown("#### Financing applications")
+            path = {"pending_advisor_review": "Step 1 of 2: waiting for the advisor", "pending_owner_approval": "Waiting for the owner"}
+            for a in apps:
+                with st.container(border=True):
+                    st.markdown(f"**#{a['id']} · {a['provider']}** · {a['product'].replace('_', ' ')} · {path.get(a['status'], a['status'].replace('_', ' '))}")
+                    st.write(f"Money: {egp(a['funds_unlocked'])} · Cost: {egp(a['total_cost'])}")
+                    if a.get("provider_response"):
+                        st.json(a["provider_response"], expanded=False)
+                    buttons = []
+                    if a["status"] == "pending_advisor_review" and "financing:review" in perms:
+                        buttons = [("Support", "advisor-review?approve=true"), ("Do not support", "advisor-review?approve=false")]
+                    elif a["status"] == "pending_owner_approval" and "financing:approve" in perms:
+                        buttons = [("Approve and submit", "approve"), ("Reject", "reject")]
+                    for col, (label, verb) in zip(st.columns([1, 1, 3]), buttons):
+                        if col.button(label, key=f"a{label}{a['id']}"):
+                            _, e = call("POST", f"/api/financing/applications/{a['id']}/{verb}")
+                            if e:
+                                st.error(e)
+                            else:
+                                st.rerun()
+    if "agent:ask" in perms:
+        st.markdown("#### Ask the agent")
+        q = st.text_input("For example: أعمل إيه؟ · مين هيتأخر في الدفع؟ · Should I take a loan?")
+        if q:
+            ans, err = call("POST", "/api/agent/ask", json={"question": q, "business_id": BID})
+            if err:
+                st.error(err)
+            else:
+                st.info(ans["answer"])
+                st.caption(f"{ans['planner']} · tools: {', '.join(t['tool'] for t in ans['trace']) or 'none'} · numbers verified: {'yes' if ans['numbers_verified'] else 'no'}")
+
+# ---------------------------------------------------------------------------
+# 5. Readiness score
+# ---------------------------------------------------------------------------
+with tabs[4]:
+    if "credit:score" in perms and st.button("Calculate the score", type="primary"):
         _, err = call("POST", "/api/score-credit", params=P)
         if err:
             st.error(err)
     dossier, err = call("GET", "/api/credit-dossier", params=P)
     if err:
-        st.info("No dossier yet. " + ("Click the button above." if "credit:score" in perms else "Ask the owner or advisor to generate one."))
+        st.info("No score yet. " + ("Click the button above." if "credit:score" in perms else "Ask the owner or advisor to generate one."))
     else:
         c = st.columns(4)
-        kpi(c[0], "Alternative credit score", f"{dossier['score']} / 100")
+        kpi(c[0], "Readiness score", f"{dossier['score']} / 100")
         kpi(c[1], "Grade", dossier["grade"])
         kpi(c[2], "Months of data", dossier["metrics"]["history_months"])
         kpi(c[3], "Annualised turnover", egp(dossier["metrics"]["annualised_turnover"]))
@@ -178,112 +421,13 @@ with tabs[1]:
         s2.markdown("**Risks**\n\n" + "\n".join(f"- {x}" for x in dossier["top_risks"]))
         st.markdown("#### Policy checks")
         for chk in dossier["policy_checks"]:
-            st.markdown(f"{'✅' if chk['passed'] else '⚠️'} **{chk['check']}** — {chk['detail']}")
+            st.markdown(f"{'✅' if chk['passed'] else '⚠️'} **{chk['check'].replace('_', ' ')}**: {chk['detail']}")
         st.caption(f"{dossier['method']} Model: {dossier['model_version']}. Generated {dossier['generated_at']}.")
 
 # ---------------------------------------------------------------------------
-# 3. Cash-flow runway
+# 6. Security
 # ---------------------------------------------------------------------------
-with tabs[2]:
-    if "forecast:run" not in perms:
-        st.info("Your role cannot run forecasts.")
-    else:
-        fc, err = call("POST", "/api/forecast-cashflow", params=P)
-        if err:
-            st.warning(err)
-        else:
-            c = st.columns(4)
-            kpi(c[0], "Starting balance", egp(fc["start_balance"]))
-            kpi(c[1], "Lowest point (base)", egp(fc["min_balance_base"]))
-            kpi(c[2], "Lowest point (stress)", egp(fc["min_balance_stress"]))
-            kpi(c[3], "Funding gap to buffer", egp(fc["funding_gap_base"]))
-            rows = []
-            for scen, data in fc["scenarios"].items():
-                for r in data:
-                    rows.append({"week_start": r["week_start"], "scenario": scen, "closing_balance": r["closing_balance"]})
-            df = pd.DataFrame(rows)
-            line = alt.Chart(df).mark_line(point=True).encode(
-                x=alt.X("week_start:T", title="Week"),
-                y=alt.Y("closing_balance:Q", title="Closing balance (EGP)"),
-                color=alt.Color("scenario:N", scale=alt.Scale(domain=["base", "stress"], range=["#2f6fdf", "#d9363e"])),
-                tooltip=["week_start", "scenario", "closing_balance"],
-            )
-            zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="gray", strokeDash=[4, 4]).encode(y="y")
-            buf = alt.Chart(pd.DataFrame({"y": [fc["cash_buffer_target"]]})).mark_rule(color="#e8a33d", strokeDash=[2, 2]).encode(y="y")
-            st.altair_chart((line + zero + buf).properties(height=340), width="stretch")
-            st.caption("Grey dashed: zero. Orange dotted: cash buffer target.")
-            st.markdown("#### Alerts")
-            for a in fc["alerts"]:
-                st.markdown(f"<div class='sev-{a['severity']}'><b>{a['type']}</b> · {a['message']}</div>", unsafe_allow_html=True)
-            with st.expander("Weekly detail (base scenario)"):
-                st.dataframe(pd.DataFrame(fc["scenarios"]["base"]), hide_index=True, width="stretch")
-            with st.expander("Assumptions"):
-                st.markdown("\n".join(f"- {a}" for a in fc["assumptions"]))
-
-# ---------------------------------------------------------------------------
-# 4. Copilot agent
-# ---------------------------------------------------------------------------
-with tabs[3]:
-    if "agent:run" in perms and st.button("Run the copilot agent", type="primary"):
-        res, err = call("POST", "/api/agent/run", params=P)
-        if err:
-            st.error(err)
-        else:
-            st.session_state.agent = res
-    res = st.session_state.get("agent")
-    if res:
-        st.markdown("#### Agent reasoning trace")
-        for s in res["steps"]:
-            st.markdown(f"**{s['step'].upper()}** — {s['summary']}")
-        st.caption(f"Decision hash (in audit log): `{res['decision_sha256']}`")
-    if "financing:read" in perms:
-        offers, err = call("GET", "/api/financing/offers", params=P)
-        if offers:
-            st.markdown("#### Financing options compared")
-            st.dataframe(
-                pd.DataFrame([{k: o.get(k) for k in ("provider", "product", "eligible", "funds_unlocked", "total_cost", "cost_per_1000_egp", "covers_need", "reason")}
-                              for o in offers["options"]]),
-                hide_index=True, width="stretch",
-            )
-        apps, err = call("GET", "/api/financing/applications", params=P)
-        if apps:
-            st.markdown("#### Financing applications")
-            for a in apps:
-                with st.container(border=True):
-                    st.markdown(f"**#{a['id']} · {a['provider']}** · {a['product']} · status `{a['status']}` · created by `{a['created_by']}`")
-                    st.write(f"Funds: {egp(a['funds_unlocked'])} · Cost: {egp(a['total_cost'])} · Invoices: {a['invoice_ids']}")
-                    if a.get("provider_response"):
-                        st.json(a["provider_response"])
-                    if a["status"] == "pending_owner_approval" and "financing:approve" in perms:
-                        b1, b2, _ = st.columns([1, 1, 4])
-                        if b1.button("Approve & submit", key=f"ap{a['id']}", type="primary"):
-                            r, e = call("POST", f"/api/financing/applications/{a['id']}/approve")
-                            if e:
-                                st.error(e)
-                            else:
-                                st.rerun()
-                        if b2.button("Reject", key=f"rj{a['id']}"):
-                            r, e = call("POST", f"/api/financing/applications/{a['id']}/reject")
-                            if e:
-                                st.error(e)
-                            else:
-                                st.rerun()
-                    elif a["status"] == "pending_owner_approval":
-                        st.caption("Waiting for the business owner's approval.")
-    if "agent:ask" in perms:
-        st.markdown("#### Ask the copilot")
-        q = st.text_input("e.g. When do I run out of cash? · Why is my score low? · Who will pay late? · متى تنفد السيولة؟")
-        if q:
-            ans, err = call("POST", "/api/agent/ask", json={"question": q, "business_id": BID})
-            if err:
-                st.error(err)
-            else:
-                st.info(ans["answer"])
-
-# ---------------------------------------------------------------------------
-# 5. Audit vault
-# ---------------------------------------------------------------------------
-with tabs[4]:
+with tabs[5]:
     if "audit:verify" in perms and st.button("Verify hash chain integrity", type="primary"):
         res, err = call("GET", "/api/audit-logs/verify")
         if err:
@@ -310,6 +454,17 @@ with tabs[4]:
         st.markdown(
             "| Permission | SME owner | Advisor | Auditor |\n|---|:-:|:-:|:-:|\n"
             "| Upload data | ✅ | | |\n| Read invoices | ✅ | ✅ | |\n| Score credit / forecast / run agent | ✅ | ✅ | |\n"
-            "| Read dossier & applications | ✅ | ✅ | ✅ (amounts masked) |\n| Approve financing | ✅ | | |\n"
+            "| Read dossier & applications | ✅ | ✅ | ✅ (amounts masked) |\n| Approve messages and financing | ✅ | | |\n| Review financing when the score is below 60 | | ✅ | |\n"
             "| Audit log | own business | own business | all + chain verify |"
         )
+
+# ---------------------------------------------------------------------------
+# 7. Huawei Cloud
+# ---------------------------------------------------------------------------
+with tabs[6]:
+    platform, err = call("GET", "/api/platform")
+    if platform:
+        st.subheader("How each part maps to Huawei Cloud")
+        st.caption("This demo runs locally. \"Ready\" means the code path exists and is tested here; nothing is deployed on Huawei Cloud yet.")
+        st.dataframe(pd.DataFrame([{"Part": x["part"], "Huawei Cloud service": x["huawei_service"], "Stage": STAGE[x["stage"]], "Running now": x["running_now"], "Code": x["code"]}
+                                   for x in platform["services"]]), hide_index=True, width="stretch")

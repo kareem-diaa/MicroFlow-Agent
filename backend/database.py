@@ -110,9 +110,25 @@ class FinancingApplication(Base):
     product = Column(String(60), nullable=False)
     invoice_ids = Column(JSON, default=list)
     payload_enc = Column(Text, nullable=False)
-    status = Column(String(40), nullable=False)  # pending_owner_approval | submitted | rejected_by_owner
+    status = Column(String(40), nullable=False)  # see docs/AGENT.md, "Approval path"
     created_by = Column(String(40), nullable=False)  # agent | user:<id>
     approved_by = Column(Integer, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    decided_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class AgentAction(Base):
+    """The owner's inbox: messages the agent drafted. Nothing leaves the system before the owner approves."""
+
+    __tablename__ = "agent_actions"
+    id = Column(Integer, primary_key=True)
+    business_id = Column(Integer, ForeignKey("businesses.id"), nullable=False, index=True)
+    kind = Column(String(40), nullable=False)  # payment_reminder | supplier_terms_request | early_payment_offer
+    dedupe_key = Column(String(64), nullable=False, index=True)
+    payload_enc = Column(Text, nullable=False)  # title, amount, message
+    status = Column(String(40), nullable=False)  # pending_owner_approval | sent_to_sandbox_outbox | rejected_by_owner
+    created_by = Column(String(40), nullable=False)
+    decided_by = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
     decided_at = Column(DateTime(timezone=True), nullable=True)
 

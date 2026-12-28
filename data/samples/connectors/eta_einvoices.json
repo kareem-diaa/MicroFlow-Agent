@@ -1,0 +1,91 @@
+{
+  "documents": [
+    {
+      "issuer": {
+        "type": "B",
+        "id": "512884301",
+        "name": "Al-Nour Bakery Supplies"
+      },
+      "receiver": {
+        "type": "B",
+        "id": "411222333",
+        "name": "Zamalek Pastry House"
+      },
+      "documentType": "I",
+      "documentTypeVersion": "1.0",
+      "dateTimeIssued": "2026-10-05T09:00:00Z",
+      "taxpayerActivityCode": "4630",
+      "internalID": "ETA-2026-0201",
+      "payment": {
+        "terms": "Net 30"
+      },
+      "totalSalesAmount": 42543.85965,
+      "netAmount": 42543.85965,
+      "taxTotals": [
+        {
+          "taxType": "T1",
+          "amount": 5956.14035
+        }
+      ],
+      "totalAmount": 48500.0
+    },
+    {
+      "issuer": {
+        "type": "B",
+        "id": "512884301",
+        "name": "Al-Nour Bakery Supplies"
+      },
+      "receiver": {
+        "type": "B",
+        "id": "422333444",
+        "name": "Heliopolis Hotel Supplies"
+      },
+      "documentType": "I",
+      "documentTypeVersion": "1.0",
+      "dateTimeIssued": "2026-10-08T09:00:00Z",
+      "taxpayerActivityCode": "4630",
+      "internalID": "ETA-2026-0202",
+      "payment": {
+        "terms": "السداد خلال ٤٥ يوم"
+      },
+      "totalSalesAmount": 80000.0,
+      "netAmount": 80000.0,
+      "taxTotals": [
+        {
+          "taxType": "T1",
+          "amount": 11200.0
+        }
+      ],
+      "totalAmount": 91200.0
+    },
+    {
+      "issuer": {
+        "type": "B",
+        "id": "512884301",
+        "name": "Al-Nour Bakery Supplies"
+      },
+      "receiver": {
+        "type": "B",
+        "id": "433444555",
+        "name": "Maadi Corner Cafe"
+      },
+      "documentType": "I",
+      "documentTypeVersion": "1.0",
+      "dateTimeIssued": "2026-10-12T09:00:00Z",
+      "taxpayerActivityCode": "4630",
+      "internalID": "ETA-2026-0203",
+      "payment": {
+        "terms": ""
+      },
+      "totalSalesAmount": 15614.03509,
+      "netAmount": 15614.03509,
+      "taxTotals": [
+        {
+          "taxType": "T1",
+          "amount": 2185.96491
+        }
+      ],
+      "totalAmount": 17800.0
+    }
+  ]
+}

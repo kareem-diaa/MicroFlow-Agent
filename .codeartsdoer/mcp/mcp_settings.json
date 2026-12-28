@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "microflow": {
+      "command": "python",
+      "args": ["-m", "backend.agent.mcp_server"],
+      "env": {"MICROFLOW_SKIP_DOTENV": "1", "LLM_PROVIDER": "offline"},
+      "disabled": false,
+      "timeout": 60
+    }
+  }
+}

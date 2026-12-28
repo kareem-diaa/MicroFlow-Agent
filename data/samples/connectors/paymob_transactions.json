@@ -1,0 +1,122 @@
+[
+  {
+    "type": "TRANSACTION",
+    "obj": {
+      "id": 90001,
+      "pending": false,
+      "amount_cents": 640000,
+      "success": true,
+      "is_auth": false,
+      "is_capture": false,
+      "is_standalone_payment": true,
+      "is_voided": false,
+      "is_refunded": false,
+      "is_3d_secure": true,
+      "integration_id": 1111,
+      "has_parent_transaction": false,
+      "order": {
+        "id": 70001
+      },
+      "created_at": "2026-10-14T14:05:00.000000",
+      "currency": "EGP",
+      "error_occured": false,
+      "owner": 2222,
+      "source_data": {
+        "type": "card",
+        "pan": "2346",
+        "sub_type": "MasterCard"
+      }
+    },
+    "hmac": "181944df53e0de9521d436756190de12ee645359bbf2bdb0fe1a1ea942cc37848480c4119a55c6948574c86e5e3c37155431c93bd552719577c79458b7506038"
+  },
+  {
+    "type": "TRANSACTION",
+    "obj": {
+      "id": 90002,
+      "pending": false,
+      "amount_cents": 315000,
+      "success": true,
+      "is_auth": false,
+      "is_capture": false,
+      "is_standalone_payment": true,
+      "is_voided": false,
+      "is_refunded": false,
+      "is_3d_secure": true,
+      "integration_id": 1111,
+      "has_parent_transaction": false,
+      "order": {
+        "id": 70002
+      },
+      "created_at": "2026-10-15T14:05:00.000000",
+      "currency": "EGP",
+      "error_occured": false,
+      "owner": 2222,
+      "source_data": {
+        "type": "wallet",
+        "pan": "2346",
+        "sub_type": "wallet"
+      }
+    },
+    "hmac": "a1c3b45e9db6f7a67852028a3ca6958dfc54d8bbc31f749901a5adf3caae6b6d52c7b1281b9409a882c3e784a7ccfde24bbcc12b1943e7f6e3ed35db0c0db619"
+  },
+  {
+    "type": "TRANSACTION",
+    "obj": {
+      "id": 90003,
+      "pending": false,
+      "amount_cents": 990000,
+      "success": false,
+      "is_auth": false,
+      "is_capture": false,
+      "is_standalone_payment": true,
+      "is_voided": false,
+      "is_refunded": false,
+      "is_3d_secure": true,
+      "integration_id": 1111,
+      "has_parent_transaction": false,
+      "order": {
+        "id": 70003
+      },
+      "created_at": "2026-10-16T14:05:00.000000",
+      "currency": "EGP",
+      "error_occured": false,
+      "owner": 2222,
+      "source_data": {
+        "type": "card",
+        "pan": "2346",
+        "sub_type": "MasterCard"
+      }
+    },
+    "hmac": "538571bf06a52dbbbe911da9f8894bbc683a187dc01dcfd52fbb9deb0f64e226cff641345c98ed216e6d836ae957b1b456d68dae060b7314465cee85b038427b"
+  },
+  {
+    "type": "TRANSACTION",
+    "obj": {
+      "id": 90004,
+      "pending": false,
+      "amount_cents": 527500,
+      "success": true,
+      "is_auth": false,
+      "is_capture": false,
+      "is_standalone_payment": true,
+      "is_voided": false,
+      "is_refunded": false,
+      "is_3d_secure": true,
+      "integration_id": 1111,
+      "has_parent_transaction": false,
+      "order": {
+        "id": 70004
+      },
+      "created_at": "2026-10-17T14:05:00.000000",
+      "currency": "EGP",
+      "error_occured": false,
+      "owner": 2222,
+      "source_data": {
+        "type": "wallet",
+        "pan": "2346",
+        "sub_type": "wallet"
+      }
+    },
+    "hmac": "d1b022dca5d42b03fa87efd8201c0c5439df347222237a7c01b037ca568f36a678f6fcba58b7209e17287a562cffbbe45ade083ebf54fe71a7a9171af4938f6f"
+  }
+]

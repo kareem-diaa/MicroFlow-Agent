@@ -1,0 +1,51 @@
+# MicroFlow AI on Huawei Cloud
+
+![Target architecture](images/architecture_huawei.png)
+
+**Nothing is deployed yet.** We build step by step: first the product, then the cloud. This page says exactly how far each part is.
+
+| Part | Huawei Cloud service | Stage | Where |
+|---|---|---|---|
+| Language model | ModelArts Studio (MaaS) | Code ready, tested with a stand-in; needs a key | `backend/agent/llm.py` |
+| Master key | Data Encryption Workshop (DEW/KMS) | Code ready, tested with a stand-in | `backend/cloud/keys.py` |
+| Original files | Object Storage Service (OBS) | Code ready, tested with a stand-in | `backend/cloud/storage.py` |
+| Cache | Distributed Cache Service (DCS) for Redis | Code ready, Terraform written | `backend/cache.py`, `infra/` |
+| Database | RDS for PostgreSQL | Terraform written | `infra/huawei/terraform/main.tf` |
+| Server and network | ECS and VPC | Terraform written | `infra/huawei/terraform/main.tf` |
+| Operations | CodeArts Agent skills and MCP | Written | `.codeartsdoer/` |
+| Logs and alarms | LTS and Cloud Eye | Planned | |
+
+"Terraform written" means it follows the provider documentation but has never been applied.
+
+## Why each choice
+
+- **Region AF-Cairo (`af-north-1`)** for the database, files and keys, so business data stays in Egypt.
+- **MaaS** speaks the same chat format as other providers, so one small client serves MaaS and Gemini. Its documentation lists tool calling for `glm-5.3` in the CN-Hong Kong region. Requests leave Egypt, so customer and business names are replaced by labels first. Amounts and invoice numbers are still sent.
+- **DEW** decrypts the master key once at start-up. Every field has its own data key, so we do not call KMS for each value.
+- **RDS and DCS** have no public address. Redis receives only encrypted values.
+
+## CodeArts Agent
+
+The `.codeartsdoer` folder is read by Huawei's coding agent.
+
+| Skill | What it does |
+|---|---|
+| `provision-stack` | Creates the environment from Terraform, after a yes from the team |
+| `deploy-app` | Installs or updates the application and checks it |
+| `troubleshoot` | Finds the first broken layer and proposes one fix |
+| `guardrails` | Refuses public databases, open SSH, unencrypted buckets and oversized resources |
+
+`mcp/mcp_settings.json` connects CodeArts Agent to our own MCP server, so a developer can ask for the cash forecast or the rescue plan of the synthetic business from the editor. The server offers read-only tools.
+
+## When we deploy
+
+1. Fill `terraform.tfvars` (ignored by git) and run `terraform plan`.
+2. Run the guardrails check on the plan.
+3. Agree on the cost, then apply.
+4. Follow the `deploy-app` skill, and check **Huawei Cloud** in the dashboard: "Running now" must name the Huawei services.
+
+## Sources
+
+- [MaaS chat API and tool calling](https://support.huaweicloud.com/intl/en-us/model-call-maas/model-call-021.html)
+- [OBS SDK for Python](https://support.huaweicloud.com/intl/en-us/sdk-python-devg-obs/obs_22_0901.html)
+- [Terraform provider for Huawei Cloud](https://github.com/huaweicloud/terraform-provider-huaweicloud)

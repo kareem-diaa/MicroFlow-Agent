@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = ROOT / "evidence"
 EVIDENCE.mkdir(exist_ok=True)
 _tmp = Path(tempfile.mkdtemp(prefix="microflow-sandbox-"))
+os.environ["MICROFLOW_SKIP_DOTENV"] = "1"
+os.environ["LLM_PROVIDER"] = "offline"
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp / 'sandbox.db'}"
 sys.path.insert(0, str(ROOT))
 
@@ -38,7 +40,7 @@ from backend.main import app  # noqa: E402
 from backend.security import verify_chain  # noqa: E402
 
 PASSWORD = os.getenv("MICROFLOW_DEMO_PASSWORD", "Demo@2026!")
-log_file = (EVIDENCE / "execution_log.jsonl").open("w")
+log_file = (EVIDENCE / "execution_log.jsonl").open("w", encoding="utf-8")
 
 
 def record(actor: str, method: str, path: str, resp, note: str = "") -> dict:
@@ -69,7 +71,7 @@ def dump_database() -> None:
     db = SessionLocal()
     raw = {}
     for table, limit in [("businesses", 10), ("users", 10), ("invoices", 5), ("transactions", 5),
-                         ("credit_scores", 2), ("financing_applications", 5), ("audit_logs", 5)]:
+                         ("credit_scores", 2), ("financing_applications", 5), ("agent_actions", 5), ("audit_logs", 5)]:
         rows = db.execute(text(f"SELECT * FROM {table} ORDER BY id LIMIT {limit}")).mappings().all()  # noqa: S608
         count = db.execute(text(f"SELECT COUNT(*) FROM {table}")).scalar()  # noqa: S608
         cleaned = []
@@ -82,7 +84,7 @@ def dump_database() -> None:
                     r[k] = json.loads(v)
             cleaned.append(r)
         raw[table] = {"total_rows": count, "sample_rows_as_stored": cleaned}
-    (EVIDENCE / "db_dump_raw.json").write_text(json.dumps(raw, indent=2, default=str, ensure_ascii=False))
+    (EVIDENCE / "db_dump_raw.json").write_text(json.dumps(raw, indent=2, default=str, ensure_ascii=False), encoding="utf-8")
 
     txns = db.execute(text("SELECT id, business_id, txn_date, category, direction, description_enc, amount_enc, balance_enc "
                            "FROM transactions ORDER BY txn_date, id")).all()
@@ -104,7 +106,7 @@ def dump_database() -> None:
     apps = db.execute(text("SELECT id, status, created_by, payload_enc FROM financing_applications")).all()
     (EVIDENCE / "financing_applications_decrypted.json").write_text(json.dumps(
         [{"id": a.id, "status": a.status, "created_by": a.created_by,
-          "payload": decrypt_field(a.payload_enc, "financing.payload")} for a in apps], indent=2, default=str))
+          "payload": decrypt_field(a.payload_enc, "financing.payload")} for a in apps], indent=2, default=str), encoding="utf-8")
     db.close()
 
 
@@ -125,33 +127,43 @@ def main() -> None:
         # --- Happy path -------------------------------------------------------
         load = record("owner", "POST", "/api/demo/load-samples", c.post("/api/demo/load-samples", headers=O),
                       "Ingest 2 statements (CSV+PDF) and 3 invoice files (XML, JSON, PDF)")
-        informal = (ROOT / "data" / "samples" / "informal_receipts.txt").read_bytes()
-        record("owner", "POST", "/api/upload-statement (informal Arabic/English text)",
-               c.post("/api/upload-statement", headers=O, files={"file": ("informal_receipts.txt", informal)}),
-               "Fallback parser for informal records")
         score = record("owner", "POST", "/api/score-credit", c.post("/api/score-credit", headers=O))
         fc = record("owner", "POST", "/api/forecast-cashflow", c.post("/api/forecast-cashflow", headers=O))
         offers = record("owner", "GET", "/api/financing/offers", c.get("/api/financing/offers", headers=O))
         run = record("owner", "POST", "/api/agent/run", c.post("/api/agent/run", headers=O),
-                     "Agent observes, analyses, decides and drafts financing (no auto-submit)")
+                     "The agent finds the shortage, builds the rescue plan and drafts every step (nothing is sent)")
+        rescue = record("owner", "GET", "/api/rescue-plan", c.get("/api/rescue-plan", headers=O))
+        inbox = record("owner", "GET", "/api/agent/actions", c.get("/api/agent/actions", headers=O), "Messages waiting for the owner")
         record("advisor", "GET", "/api/financing/applications", c.get("/api/financing/applications", headers=A))
         app_id = run["response"]["drafted_applications"][0]["application_id"]
+        early = c.post(f"/api/financing/applications/{app_id}/approve", headers=O)
+        record("owner", "POST", f"/api/financing/applications/{app_id}/approve", early, "Refused: the score is below 60, so an advisor must review first")
+        record("advisor", "POST", f"/api/financing/applications/{app_id}/advisor-review",
+               c.post(f"/api/financing/applications/{app_id}/advisor-review", headers=A), "Advisor supports the application")
+        first = inbox["response"][0]["id"]
+        record("owner", "POST", f"/api/agent/actions/{first}/approve", c.post(f"/api/agent/actions/{first}/approve", headers=O), "Owner approves one reminder")
         approve = record("owner", "POST", f"/api/financing/applications/{app_id}/approve",
                          c.post(f"/api/financing/applications/{app_id}/approve", headers=O),
                          "Owner approves; sandbox NBFI responds")
+        after = record("owner", "POST", "/api/forecast-cashflow", c.post("/api/forecast-cashflow", headers=O), "Forecast after the approved financing")
         for q in ["When do I run out of cash?", "Why is my credit score what it is?", "Who will pay late?",
-                  "What financing should I take?", "متى تنفد السيولة؟"]:
+                  "Should I take a loan?", "متى تنفد السيولة؟", "أعمل إيه؟"]:
             record("owner", "POST", "/api/agent/ask", c.post("/api/agent/ask", headers=O, json={"question": q}), q)
         record("auditor", "GET", "/api/credit-dossier?business_id=1",
                c.get("/api/credit-dossier", headers=U, params={"business_id": 1}), "Auditor sees masked amounts")
         record("owner", "GET", "/api/security/at-rest-sample", c.get("/api/security/at-rest-sample", headers=O),
                "Ciphertext as stored in the database")
 
+        # Imported last, so the figures above match the dashboard demo exactly.
+        for path in sorted((ROOT / "data" / "samples" / "connectors").iterdir()):
+            record("owner", "POST", "/api/connectors/import", c.post("/api/connectors/import", headers=O, files={"file": (path.name, path.read_bytes())}),
+                   f"Egyptian connector: {path.name}")
+
         # --- Negative security tests -------------------------------------------
         tests = []
 
         def expect(name: str, actor: str, method: str, path: str, resp, expected: int):
-            e = record(actor, method, path, resp, f"SECURITY TEST: {name}")
+            record(actor, method, path, resp, f"SECURITY TEST: {name}")
             tests.append({"test": name, "actor": actor, "request": f"{method} {path}",
                           "expected_status": expected, "actual_status": resp.status_code, "passed": resp.status_code == expected})
 
@@ -175,6 +187,10 @@ def main() -> None:
                c.post("/api/upload-statement", headers=O, files={"file": ("big.csv", b"a" * (5 * 1024 * 1024 + 10))}), 413)
         expect("Double approval rejected", "owner", "POST", f"/api/financing/applications/{app_id}/approve",
                c.post(f"/api/financing/applications/{app_id}/approve", headers=O), 409)
+
+        expect("Owner cannot sign before the advisor review", "owner", "POST", f"/api/financing/applications/{app_id}/approve", early, 409)
+        expect("Advisor cannot approve a message", "advisor", "POST", "/api/agent/actions/2/approve", c.post("/api/agent/actions/2/approve", headers=A), 403)
+        expect("Other tenant cannot approve a message", "other_owner", "POST", "/api/agent/actions/2/approve", c.post("/api/agent/actions/2/approve", headers=X), 404)
 
         # Tamper test on the audit chain (raw SQL bypasses the ORM guard)
         db = SessionLocal()
@@ -202,9 +218,9 @@ def main() -> None:
     log_file.close()
     dump_database()
     (EVIDENCE / "security_tests.json").write_text(json.dumps(
-        {"passed": sum(t["passed"] for t in tests), "total": len(tests), "tests": tests}, indent=2, default=str))
+        {"passed": sum(t["passed"] for t in tests), "total": len(tests), "tests": tests}, indent=2, default=str), encoding="utf-8")
     (EVIDENCE / "audit_chain.json").write_text(json.dumps(
-        {"verification": verify["response"], "entries": list(reversed(logs))}, indent=2, default=str, ensure_ascii=False))
+        {"verification": verify["response"], "entries": list(reversed(logs))}, indent=2, default=str, ensure_ascii=False), encoding="utf-8")
     s, f, r = score["response"], fc["response"], run["response"]
     summary = {
         "business": "Al-Nour Bakery Supplies (synthetic)",
@@ -214,15 +230,18 @@ def main() -> None:
         "start_balance": f["start_balance"], "min_balance_base": f["min_balance_base"],
         "min_balance_stress": f["min_balance_stress"], "funding_gap": f["funding_gap_base"],
         "alerts": [a["message"] for a in f["alerts"] if a["severity"] != "info"],
-        "recommended_financing": {k: offers["response"]["recommended"][k] for k in ("provider", "product", "funds_unlocked", "total_cost", "cost_per_1000_egp")},
+        "rescue_plan": {"options": [{k: a[k] for k in ("name", "total_cost", "borrowed", "lowest_balance", "shortfall_risk", "meets_target")} for a in rescue["response"]["alternatives"]],
+                        "steps": [a["type"] for a in rescue["response"]["actions"]], "if_people_say_no": rescue["response"]["sensitivity"]},
+        "messages_drafted": len(inbox["response"]), "min_balance_after_approved_financing": after["response"]["min_balance_base"],
+        "single_product_financing": {k: offers["response"]["recommended"][k] for k in ("provider", "product", "funds_unlocked", "total_cost", "cost_per_1000_egp")},
         "alternatives": [{k: o.get(k) for k in ("provider", "product", "eligible", "funds_unlocked", "total_cost", "reason")} for o in offers["response"]["options"]],
         "agent_steps": r["steps"],
         "provider_response": approve["response"].get("provider_response"),
         "security_tests_passed": f"{sum(t['passed'] for t in tests)}/{len(tests)}",
         "audit_entries": verify["response"]["entries_checked"], "audit_chain_valid": verify["response"]["valid"],
     }
-    (EVIDENCE / "summary.json").write_text(json.dumps(summary, indent=2, default=str, ensure_ascii=False))
-    print(json.dumps({k: summary[k] for k in ("credit_score", "grade", "funding_gap", "recommended_financing",
+    (EVIDENCE / "summary.json").write_text(json.dumps(summary, indent=2, default=str, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps({k: summary[k] for k in ("credit_score", "grade", "funding_gap", "rescue_plan",
                                               "security_tests_passed", "audit_entries", "audit_chain_valid")}, indent=2))
 
 

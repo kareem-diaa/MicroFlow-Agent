@@ -5,10 +5,11 @@ pydantic>=2.7,<3
 python-multipart>=0.0.9
 SQLAlchemy>=2.0,<3
 # AI / data
-xgboost>=2.1
+xgboost>=3.1         # the bundled model file was saved with 3.x
 scikit-learn>=1.4    # required by xgboost's XGBRegressor wrapper
 numpy>=1.26
 pandas>=2.2
+openpyxl>=3.1        # Excel ledger connector
 pymupdf>=1.24
 reportlab>=4.0
 # security
@@ -24,3 +25,6 @@ httpx>=0.27
 # optional production backends (uncomment)
 # psycopg[binary]>=3.1   # PostgreSQL / Supabase via DATABASE_URL
 # redis>=5               # shared cache via REDIS_URL
+# optional Huawei Cloud SDKs (uncomment after deployment)
+# huaweicloudsdkkms       # DEW: master key
+# esdk-obs-python         # OBS: encrypted originals

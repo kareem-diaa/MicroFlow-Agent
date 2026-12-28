@@ -54,7 +54,7 @@ id,invoice_number,buyer,sector,amount_egp,issue_date,due_date,paid_date,status
 93,ANB-2026-0089,Heliopolis Hotel Group,hotel,178500.0,2026-07-05,2026-08-19,2026-09-21,paid
 38,ANB-2026-0022,GreenBasket Supermarkets,supermarket,153500.0,2026-07-07,2026-08-06,2026-08-22,paid
 70,ANB-2026-0063,Giza Food Distributors,distributor,88600.0,2026-07-08,2026-08-07,2026-08-22,paid
-8,ANB-2026-0038,Downtown Public Hospital Canteen,government,106400.0,2026-07-10,2026-09-08,,financed
+8,ANB-2026-0038,Downtown Public Hospital Canteen,government,106400.0,2026-07-10,2026-09-08,,open
 80,ANB-2026-0075,Corniche Patisserie,cafe,30200.0,2026-07-11,2026-07-26,2026-08-07,paid
 29,ANB-2026-0009,Nile View Hotel,hotel,142800.0,2026-07-17,2026-08-31,2026-10-03,paid
 58,ANB-2026-0050,Bean & Crumb Cafes,cafe,42900.0,2026-07-18,2026-08-02,2026-08-02,paid
@@ -64,6 +64,7 @@ id,invoice_number,buyer,sector,amount_egp,issue_date,due_date,paid_date,status
 59,ANB-2026-0051,Bean & Crumb Cafes,cafe,39900.0,2026-07-30,2026-08-14,2026-08-16,paid
 71,ANB-2026-0064,Giza Food Distributors,distributor,98200.0,2026-07-30,2026-08-29,2026-09-15,paid
 9,ANB-2026-0039,Downtown Public Hospital Canteen,government,80300.0,2026-08-01,2026-09-30,,open
+100,L-103,مدرسة المستقبل,school,14500.0,2026-08-01,2026-08-31,2026-09-09,paid
 40,ANB-2026-0024,GreenBasket Supermarkets,supermarket,99400.0,2026-08-05,2026-09-04,2026-09-22,paid
 1,ANB-2026-0010,Nile View Hotel,hotel,196800.0,2026-08-06,2026-09-20,,open
 82,ANB-2026-0077,Corniche Patisserie,cafe,31100.0,2026-08-06,2026-08-21,2026-08-22,paid
@@ -77,19 +78,24 @@ id,invoice_number,buyer,sector,amount_egp,issue_date,due_date,paid_date,status
 61,ANB-2026-0053,Bean & Crumb Cafes,cafe,34600.0,2026-08-29,2026-09-13,2026-09-15,paid
 5,ANB-2026-0026,GreenBasket Supermarkets,supermarket,121000.0,2026-09-02,2026-10-02,,open
 84,ANB-2026-0079,Corniche Patisserie,cafe,24100.0,2026-09-07,2026-09-22,2026-09-28,paid
-14,ANB-2026-0066,Giza Food Distributors,distributor,90000.0,2026-09-08,2026-10-08,,open
+14,ANB-2026-0066,Giza Food Distributors,distributor,90000.0,2026-09-08,2026-10-08,,financed
 62,ANB-2026-0054,Bean & Crumb Cafes,cafe,44900.0,2026-09-10,2026-09-25,2026-09-29,paid
 19,ANB-2026-0092,Heliopolis Hotel Group,hotel,150300.0,2026-09-11,2026-10-26,,open
 11,ANB-2026-0041,Downtown Public Hospital Canteen,government,114000.0,2026-09-12,2026-11-11,,open
 42,ANB-2026-0027,GreenBasket Supermarkets,supermarket,106600.0,2026-09-17,2026-10-17,2026-10-17,paid
 85,ANB-2026-0080,Corniche Patisserie,cafe,37000.0,2026-09-18,2026-10-03,2026-10-09,paid
-3,ANB-2026-0012,Nile View Hotel,hotel,172600.0,2026-09-20,2026-11-04,,financed
+3,ANB-2026-0012,Nile View Hotel,hotel,172600.0,2026-09-20,2026-11-04,,open
+98,L-101,مخبز النيل,restaurant,22500.0,2026-09-20,2026-10-20,,open
 63,ANB-2026-0055,Bean & Crumb Cafes,cafe,34900.0,2026-09-25,2026-10-10,2026-10-10,paid
-15,ANB-2026-0067,Giza Food Distributors,distributor,81400.0,2026-09-27,2026-10-27,,financed
-20,ANB-2026-0093,Heliopolis Hotel Group,hotel,127400.0,2026-09-29,2026-11-13,,financed
+15,ANB-2026-0067,Giza Food Distributors,distributor,81400.0,2026-09-27,2026-10-27,,open
+99,L-102,سوبر ماركت الأمل,supermarket,38000.0,2026-09-28,2026-11-12,,open
+20,ANB-2026-0093,Heliopolis Hotel Group,hotel,127400.0,2026-09-29,2026-11-13,,open
 6,ANB-2026-0028,GreenBasket Supermarkets,supermarket,142800.0,2026-10-02,2026-11-01,,open
 12,ANB-2026-0042,Downtown Public Hospital Canteen,government,72300.0,2026-10-02,2026-12-01,,open
 16,ANB-2026-0081,Corniche Patisserie,cafe,28000.0,2026-10-04,2026-10-19,,open
+95,ETA-2026-0201,Zamalek Pastry House,general,48500.0,2026-10-05,2026-11-04,,open
 94,ANB-2026-0094,Nile View Hotel,hotel,310000.0,2026-10-07,2026-11-21,,open
+96,ETA-2026-0202,Heliopolis Hotel Supplies,general,91200.0,2026-10-08,2026-11-22,,open
 4,ANB-2026-0013,Nile View Hotel,hotel,165300.0,2026-10-10,2026-11-24,,open
 13,ANB-2026-0056,Bean & Crumb Cafes,cafe,45400.0,2026-10-10,2026-10-25,,open
+97,ETA-2026-0203,Maadi Corner Cafe,general,17800.0,2026-10-12,2026-11-11,,open

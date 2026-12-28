@@ -1,7 +1,16 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
 *.db
 .dev_master_key
 .env
-models/*.json
+/archive/
+evidence/agent_eval_live.json
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+*.tfvars
+plan.bin
+plan.json
+_to_delete/

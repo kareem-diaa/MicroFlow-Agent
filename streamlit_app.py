@@ -39,7 +39,7 @@ def _start_api() -> bool:
 
     server = uvicorn.Server(uvicorn.Config("backend.main:app", host="127.0.0.1", port=8000, log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
-    for _ in range(240):  # first start trains the delay model; allow up to 2 minutes
+    for _ in range(240):  # allow up to 2 minutes
         if _api_up():
             return True
         time.sleep(0.5)

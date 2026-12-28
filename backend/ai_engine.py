@@ -1,4 +1,8 @@
-"""AI engine: XGBoost invoice-delay model and the explainable alternative credit scorecard."""
+"""AI engine: XGBoost invoice-delay model and the explainable readiness scorecard.
+
+The trained model is committed in models/ so that every machine produces the same numbers.
+Retrain it with `python -c "from backend.ai_engine import train_delay_model as t; print(t(force=True))"`.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -113,8 +117,41 @@ def train_delay_model(force: bool = False) -> dict:
         "feature_importance": {k: round(v, 4) for k, v in sorted(importance.items(), key=lambda x: -x[1])},
         "data": "synthetic (simulated Egyptian B2B payment behaviour, seed=7)",
     }
+    metrics["uncertainty"] = measure_uncertainty(model, test)
     METRICS_PATH.write_text(json.dumps(metrics, indent=2))
     return metrics
+
+
+def measure_uncertainty(model, test: pd.DataFrame) -> dict:
+    """How wrong is the model, in days? Split-conformal check on the held-out rows.
+
+    One half of the held-out rows sets the error band, the other half checks it, so the
+    reported coverage is measured and not assumed. The rescue planner samples payment dates
+    from `residual_quantiles`.
+    """
+    residual = (test["delay_days"] - np.clip(model.predict(test[FEATURES]), 0, None)).to_numpy(dtype=float)
+    order = np.random.default_rng(5).permutation(len(residual))
+    calibrate, check = residual[order[: len(order) // 2]], residual[order[len(order) // 2:]]
+    low, high = np.quantile(calibrate, [0.10, 0.90])
+    return {
+        "residual_quantiles": [round(float(x), 2) for x in np.quantile(residual, np.linspace(0, 1, 41))],
+        "interval_80_days": [round(float(low), 1), round(float(high), 1)],
+        "interval_80_measured_coverage": round(float(((check >= low) & (check <= high)).mean()), 3),
+        "check_rows": int(len(check)),
+    }
+
+
+def held_out_rows() -> pd.DataFrame:
+    df = generate_training_data()
+    return df[np.random.default_rng(11).random(len(df)) >= 0.8]
+
+
+def uncertainty() -> dict:
+    metrics = train_delay_model()
+    if "uncertainty" not in metrics:  # model trained before v0.2
+        metrics["uncertainty"] = measure_uncertainty(_load_model(), held_out_rows())
+        METRICS_PATH.write_text(json.dumps(metrics, indent=2))
+    return metrics["uncertainty"]
 
 
 _model_cache: xgb.XGBRegressor | None = None
@@ -266,6 +303,9 @@ def score_business(txns: list[dict], invoices: list[dict], open_with_preds: list
     # 7. liquidity buffer: days of outflows covered by latest balance
     with_bal = df.dropna(subset=["balance"]).sort_values("txn_date")
     latest_balance = float(with_bal["balance"].iloc[-1]) if len(with_bal) else 0.0
+    if len(with_bal):  # connectors report payments without a balance: carry the last bank balance forward
+        later = df[(df["txn_date"] > with_bal["txn_date"].iloc[-1]) & df["balance"].isna()]
+        latest_balance += float(later.loc[later["direction"] == "credit", "amount"].sum() - later.loc[later["direction"] == "debit", "amount"].sum())
     span_days = max(1, (df.txn_date.max() - df.txn_date.min()).days + 1)
     daily_out = float(debits.sum()) / span_days
     buffer_days = latest_balance / daily_out if daily_out > 0 else 90.0

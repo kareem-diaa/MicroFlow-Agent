@@ -149,11 +149,11 @@ def get_current_user(
 ROLE_PERMISSIONS: dict[str, set[str]] = {
     "sme_owner": {
         "data:upload", "data:read", "credit:score", "credit:read", "forecast:run",
-        "agent:run", "agent:ask", "financing:read", "financing:approve", "audit:read_own",
+        "agent:run", "agent:ask", "financing:read", "financing:approve", "actions:approve", "audit:read_own",
     },
     "advisor": {
         "data:read", "credit:score", "credit:read", "forecast:run", "agent:run",
-        "agent:ask", "financing:read", "audit:read_own",
+        "agent:ask", "financing:read", "financing:review", "audit:read_own",
     },
     "auditor": {"credit:read", "financing:read", "audit:read_all", "audit:verify"},
 }

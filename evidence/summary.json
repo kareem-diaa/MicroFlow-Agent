@@ -18,7 +18,7 @@
     },
     {
       "file": "statement_2_jul-oct_2026.pdf",
-      "sha256": "b9b0dad98b9876f39ae4adab2dc2a8b3609f141de036ad3e3007383a35a0dae3",
+      "sha256": "f14d516ef633fcedcb233ab05ba7fc198952e064713ffd1917af0c7569848b93",
       "transactions_added": 175,
       "categories": {
         "ipn_inflow": 79,
@@ -33,58 +33,126 @@
     },
     {
       "file": "invoices_open.json",
-      "sha256": "d30cabbb6d00e72e5ad6216f67c7ae465bfb0cbda8b335d9990c954fc47a328f",
+      "sha256": "0d311f8cb36cc44e45c3b95ccc02d910ff7d9a06e003ba7ace40971f9d5b8d17",
       "invoices_added": 20,
       "duplicates_skipped": []
     },
     {
       "file": "invoices_paid_history.xml",
-      "sha256": "c5f94f0985baba503bf9af431e5296c71ad626a16d8c0bce4a0f35e09e810eeb",
+      "sha256": "455211d99ec727597988b4c2c6cf3e447ad7e06638a7a7e5f718d26f78f0a5db",
       "invoices_added": 73,
       "duplicates_skipped": []
     },
     {
       "file": "invoice_single_open.pdf",
-      "sha256": "ccd9dcef066ff72d5801e0b3464e92f860d86c6da182c5397cc967e6c6ee83cc",
+      "sha256": "3bb0e2eed30a3ed7e9b888a603f7d9f8628f6361a23ee588793af21fa63a88b5",
       "invoices_added": 1,
       "duplicates_skipped": []
     }
   ],
-  "credit_score": 57.9,
+  "credit_score": 57.8,
   "grade": "C",
   "score_breakdown": {
-    "inflow_stability": 61.7,
-    "net_cash_margin": 41.1,
+    "inflow_stability": 61.3,
+    "net_cash_margin": 40.6,
     "obligation_consistency": 100.0,
-    "digital_footprint": 37.2,
-    "receivables_quality": 59.3,
+    "digital_footprint": 37.3,
+    "receivables_quality": 59.4,
     "buyer_concentration": 84.0,
     "liquidity_buffer": 16.9
   },
   "start_balance": 337040.0,
-  "min_balance_base": -80433.46,
-  "min_balance_stress": -769850.68,
-  "funding_gap": 391649.32,
+  "min_balance_base": -84289.2,
+  "min_balance_stress": -773152.16,
+  "funding_gap": 395264.07,
   "alerts": [
-    "[base] Balance turns negative in week 1 (from 2026-10-19): EGP -75,056",
-    "[stress] Balance turns negative in week 1 (from 2026-10-19): EGP -80,884",
-    "Balance drops below the 7-day buffer (EGP 311,216) in week 3",
+    "[base] Balance turns negative in week 1 (from 2026-10-19): EGP -75,607",
+    "[stress] Balance turns negative in week 1 (from 2026-10-19): EGP -81,356",
+    "Balance drops below the 7-day buffer (EGP 310,975) in week 3",
     "Nile View Hotel holds 39% of open receivables"
   ],
-  "recommended_financing": {
+  "rescue_plan": {
+    "options": [
+      {
+        "name": "Do nothing",
+        "total_cost": 0.0,
+        "borrowed": 0.0,
+        "lowest_balance": -84289.16,
+        "shortfall_risk": 1.0,
+        "meets_target": false
+      },
+      {
+        "name": "Free actions only",
+        "total_cost": 0.0,
+        "borrowed": 0.0,
+        "lowest_balance": -31180.21,
+        "shortfall_risk": 1.0,
+        "meets_target": false
+      },
+      {
+        "name": "Factoring only",
+        "total_cost": 18686.8,
+        "borrowed": 359805.0,
+        "lowest_balance": 133390.44,
+        "shortfall_risk": 0.132,
+        "meets_target": false
+      },
+      {
+        "name": "Loan only",
+        "total_cost": 28232.29,
+        "borrowed": 296000.0,
+        "lowest_balance": 157672.12,
+        "shortfall_risk": 0.0825,
+        "meets_target": true
+      },
+      {
+        "name": "Rescue plan",
+        "total_cost": 1980.0,
+        "borrowed": 76500.0,
+        "lowest_balance": 45319.79,
+        "shortfall_risk": 0.0895,
+        "meets_target": true
+      }
+    ],
+    "steps": [
+      "send_reminders",
+      "extend_supplier_terms",
+      "factor_invoices"
+    ],
+    "if_people_say_no": [
+      {
+        "case": "Reminders have no effect",
+        "lowest_balance": 2584.17,
+        "shortfall_risk": 0.295
+      },
+      {
+        "case": "Suppliers refuse",
+        "lowest_balance": 893.12,
+        "shortfall_risk": 0.1855
+      },
+      {
+        "case": "Both fail",
+        "lowest_balance": -86269.16,
+        "shortfall_risk": 0.4995
+      }
+    ]
+  },
+  "messages_drafted": 6,
+  "min_balance_after_approved_financing": -83569.2,
+  "single_product_financing": {
     "provider": "NileFactor (sandbox NBFI)",
     "product": "invoice_factoring",
-    "funds_unlocked": 414630.0,
-    "total_cost": 17331.6,
-    "cost_per_1000_egp": 41.8
+    "funds_unlocked": 395675.0,
+    "total_cost": 16350.4,
+    "cost_per_1000_egp": 41.32
   },
   "alternatives": [
     {
       "provider": "NileFactor (sandbox NBFI)",
       "product": "invoice_factoring",
       "eligible": true,
-      "funds_unlocked": 414630.0,
-      "total_cost": 17331.6,
+      "funds_unlocked": 395675.0,
+      "total_cost": 16350.4,
       "reason": null
     },
     {
@@ -99,42 +167,42 @@
       "provider": "Cairo Micro Lending (sandbox)",
       "product": "working_capital_loan",
       "eligible": true,
-      "funds_unlocked": 391649.32,
-      "total_cost": 37355.26,
+      "funds_unlocked": 395264.07,
+      "total_cost": 37700.03,
       "reason": null
     }
   ],
   "agent_steps": [
     {
       "step": "observe",
-      "summary": "Balance EGP 337,040; 13 alerts raised over 13 weeks"
+      "summary": "Balance EGP 337,040; lowest point EGP -84,289 in the next 13 weeks"
     },
     {
       "step": "analyse",
-      "summary": "Credit score 57.9 (C); funding gap EGP 391,649 (min base balance EGP -80,433, stress EGP -769,851)"
+      "summary": "Readiness score 57.8 (C); 21 open invoices checked for late payment"
     },
     {
       "step": "decide",
-      "summary": "Cheapest option covering the gap: NileFactor (sandbox NBFI) (invoice_factoring), EGP 414,630 for EGP 17,332 cost"
+      "summary": "203,808 plans compared; chosen plan costs EGP 1,980 with 9% shortfall risk"
     },
     {
       "step": "act",
-      "summary": "draft_financing_application, request_advisor_review, publish_alerts"
+      "summary": "6 messages and 1 financing application(s) drafted"
     },
     {
       "step": "guardrail",
-      "summary": "Drafts wait for owner approval; nothing is submitted automatically"
+      "summary": "Every draft waits for a person; the agent has no tool to approve, send or pay"
     }
   ],
   "provider_response": {
     "provider": "NileFactor (sandbox NBFI)",
-    "reference": "SBX-F4025422B7",
+    "reference": "SBX-E6CF112DD7",
     "decision": "approved",
-    "amount": 414630.0,
+    "amount": 76500.0,
     "disbursement": "T+2 business days (sandbox)",
     "note": "Simulated response from the MicroFlow sandbox; no real funds move."
   },
-  "security_tests_passed": "12/12",
-  "audit_entries": 30,
+  "security_tests_passed": "15/15",
+  "audit_entries": 45,
   "audit_chain_valid": true
 }

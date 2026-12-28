@@ -1,4 +1,5 @@
-# One command: docker compose up --build   -> API :8000, dashboard :8501, Postgres, Redis
+# docker compose up --build -> API :8000, dashboard :8501, PostgreSQL, Redis.
+# The same roles on Huawei Cloud: ECS, RDS for PostgreSQL, DCS for Redis.
 services:
   db:
     image: postgres:16-alpine
@@ -19,6 +20,9 @@ services:
       REDIS_URL: redis://redis:6379/0
       MICROFLOW_MASTER_KEY: ${MICROFLOW_MASTER_KEY:?set MICROFLOW_MASTER_KEY (base64 32 bytes) in .env}
       MICROFLOW_JWT_SECRET: ${MICROFLOW_JWT_SECRET:?set MICROFLOW_JWT_SECRET in .env}
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      MAAS_API_KEY: ${MAAS_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     ports: ["8000:8000"]
     depends_on:
       db: {condition: service_healthy}
