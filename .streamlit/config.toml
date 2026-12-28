@@ -3,3 +3,6 @@ gatherUsageStats = false
 
 [theme]
 primaryColor = "#c7000b"
+
+[server]
+maxUploadSize = 5

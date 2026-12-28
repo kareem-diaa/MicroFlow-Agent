@@ -143,7 +143,7 @@ def forecast_cashflow(
 
 def build_alerts(results: dict, open_with_preds: list[dict], buffer: float, as_of: date) -> list[dict]:
     alerts = []
-    for scenario, severity in (("base", "critical"), ("stress", "warning")):
+    for scenario, severity, label in (("base", "critical", "Expected case"), ("stress", "warning", "If customers pay later")):
         neg = next((r for r in results[scenario] if r["closing_balance"] < 0), None)
         if neg:
             alerts.append(
@@ -151,7 +151,7 @@ def build_alerts(results: dict, open_with_preds: list[dict], buffer: float, as_o
                     "severity": severity,
                     "type": "insolvency_risk",
                     "scenario": scenario,
-                    "message": f"[{scenario}] Balance turns negative in week {neg['week']} (from {neg['week_start']}): "
+                    "message": f"{label}: the balance goes below zero in week {neg['week']} (from {neg['week_start']}): "
                     f"EGP {neg['closing_balance']:,.0f}",
                 }
             )
@@ -191,7 +191,8 @@ def build_alerts(results: dict, open_with_preds: list[dict], buffer: float, as_o
                     "type": "overdue_invoice",
                     "scenario": "base",
                     "message": f"Invoice {inv['invoice_number']} ({inv['buyer_name']}) is "
-                    f"{(as_of - inv['due_date']).days} days overdue; predicted to arrive {inv['expected_collection_date'].isoformat()}",
+                    f"{(as_of - inv['due_date']).days} days overdue; "
+                    + ("payment is expected any day" if inv["expected_collection_date"] <= as_of else f"payment is expected around {inv['expected_collection_date'].isoformat()}"),
                 }
             )
     return alerts

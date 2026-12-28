@@ -312,7 +312,7 @@ def score_business(txns: list[dict], invoices: list[dict], open_with_preds: list
 
     components = {
         "inflow_stability": (cv, _linear(cv, 0.8, 0.1), f"Monthly inflows vary by {cv:.0%} (coefficient of variation)"),
-        "net_cash_margin": (margin, _linear(margin, -0.15, 0.20), f"Inflows exceed outflows by {margin:.1%}"),
+        "net_cash_margin": (margin, _linear(margin, -0.15, 0.20), f"{'More' if margin >= 0 else 'Less'} money came in than went out, by {abs(margin):.1%}"),
         "obligation_consistency": (coverage, consistency, f"Utilities/rent/payroll paid in {coverage:.0%} of months, avg day spread {day_std:.1f} days"),
         "digital_footprint": (digital_share, _linear(digital_share, 0.0, 0.5), f"{digital_share:.0%} of inflows arrive via instant payments (IPN)"),
         "receivables_quality": (dso, _linear(dso, 120, 30), f"Blended DSO {dso:.0f} days (historical {hist_dso:.0f}, predicted {pred_dso:.0f})"),

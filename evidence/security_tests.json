@@ -111,7 +111,7 @@
       "before": {
         "valid": true,
         "entries_checked": 38,
-        "head_hash": "792818706372b7a48b6af85b3eb9efe1290f9c5ea04666ad4c5eb106b124223e"
+        "head_hash": "a55fe443eb211007328fc46e7f43dd0aba912e757ecffba2ef223559f037a383"
       },
       "after_tamper": {
         "valid": false,
@@ -121,7 +121,7 @@
       "after_restore": {
         "valid": true,
         "entries_checked": 38,
-        "head_hash": "792818706372b7a48b6af85b3eb9efe1290f9c5ea04666ad4c5eb106b124223e"
+        "head_hash": "a55fe443eb211007328fc46e7f43dd0aba912e757ecffba2ef223559f037a383"
       },
       "passed": true
     },

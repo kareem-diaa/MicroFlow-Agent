@@ -16,7 +16,7 @@ SERVICES = [
     ("AI agent model", "ModelArts Studio (MaaS)", "ready", "backend/agent/llm.py"),
     ("Agent and API server", "Elastic Cloud Server (ECS)", "written", "infra/huawei/terraform/main.tf"),
     ("Database", "RDS for PostgreSQL", "written", "infra/huawei/terraform/main.tf"),
-    ("Cache", "Distributed Cache Service (DCS) for Redis", "written", "infra/huawei/terraform/main.tf"),
+    ("Cache", "Distributed Cache Service (DCS) for Redis", "ready", "backend/cache.py"),
     ("Master key", "Data Encryption Workshop (DEW/KMS)", "ready", "backend/cloud/keys.py"),
     ("Encrypted originals", "Object Storage Service (OBS)", "ready", "backend/cloud/storage.py"),
     ("Network isolation", "Virtual Private Cloud (VPC)", "written", "infra/huawei/terraform/main.tf"),

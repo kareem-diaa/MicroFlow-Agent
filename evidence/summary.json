@@ -66,8 +66,8 @@
   "min_balance_stress": -773152.16,
   "funding_gap": 395264.07,
   "alerts": [
-    "[base] Balance turns negative in week 1 (from 2026-10-19): EGP -75,607",
-    "[stress] Balance turns negative in week 1 (from 2026-10-19): EGP -81,356",
+    "Expected case: the balance goes below zero in week 1 (from 2026-10-19): EGP -75,607",
+    "If customers pay later: the balance goes below zero in week 1 (from 2026-10-19): EGP -81,356",
     "Balance drops below the 7-day buffer (EGP 310,975) in week 3",
     "Nile View Hotel holds 39% of open receivables"
   ],

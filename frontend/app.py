@@ -8,7 +8,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-API = os.getenv("MICROFLOW_API", "http://localhost:8000")
+API = os.getenv("MICROFLOW_API", "http://127.0.0.1:8000")  # not "localhost": on Windows that name adds 2 seconds to every call
 DEMO_USERS = {
     "SME owner - Al-Nour Bakery Supplies": "owner@alnour.example",
     "Advisor (assigned to Al-Nour)": "advisor@microflow.example",
@@ -16,7 +16,9 @@ DEMO_USERS = {
     "SME owner - Delta Textiles (other tenant)": "owner@delta.example",
 }
 
-st.set_page_config(page_title="MicroFlow AI", page_icon="💧", layout="wide")
+ROLES = {"sme_owner": "Business owner", "advisor": "Advisor", "auditor": "Bank auditor"}
+
+st.set_page_config(page_title="MicroFlow AI", page_icon="💧", layout="wide", initial_sidebar_state="expanded")
 st.markdown(
     """
     <style>
@@ -29,6 +31,8 @@ st.markdown(
       .sev-warning  {background:rgba(232,163,61,.14);}
       .sev-info     {background:rgba(61,123,232,.09);}
       .mf-msg {white-space:pre-wrap; border-radius:8px; padding:10px 14px; background:rgba(128,128,128,.10); font-size:.92rem;}
+      .mf-rtl {direction:rtl; text-align:right;}
+      .mf-answer {border-radius:8px; padding:14px 16px; margin:6px 0 14px; background:rgba(31,122,77,.10);}
     </style>
     """,
     unsafe_allow_html=True,
@@ -57,6 +61,13 @@ def kpi(col, label, value):
     col.markdown(f"<div class='mf-kpi'><h4>{label}</h4><p>{value}</p></div>", unsafe_allow_html=True)
 
 
+def text_box(text: str, css: str) -> None:
+    """Shows text in a box, right to left when it is Arabic."""
+    rtl = " mf-rtl" if any("\u0600" <= ch <= "\u06ff" for ch in text[:20]) else ""
+    safe = text.replace("&", "&amp;").replace("<", "&lt;")
+    st.markdown(f"<div class='{css}{rtl}'>{safe}</div>", unsafe_allow_html=True)
+
+
 def egp(x) -> str:
     return f"EGP {x:,.0f}" if isinstance(x, (int, float)) else str(x)
 
@@ -64,6 +75,11 @@ def egp(x) -> str:
 # ---------------------------------------------------------------------------
 # Sidebar: login
 # ---------------------------------------------------------------------------
+if "token" not in st.session_state:  # without this, visitors on a small screen see an empty page
+    st.title("💧 MicroFlow AI")
+    st.markdown("An AI agent that tells a small business it will run out of cash weeks before it happens, and prepares the cheapest way out.")
+    st.info("Sign in from the menu on the left. On a small screen, open it with the » button at the top. The demo password is already filled in.")
+
 with st.sidebar:
     st.title("💧 MicroFlow AI")
     st.caption("Sees a cash shortage weeks ahead and prepares the way out. Synthetic data, sandbox lenders.")
@@ -82,7 +98,7 @@ with st.sidebar:
     if err:
         st.session_state.pop("token", None)
         st.rerun()
-    st.success(f"{me['name']}\n\nRole: **{me['role']}**")
+    st.success(f"{me['name']}\n\nRole: **{ROLES.get(me['role'], me['role'])}**")
     biz_options = {b["name"]: b["id"] for b in me["businesses"]}
     if not biz_options:
         st.warning("No businesses in scope")
@@ -100,6 +116,11 @@ P = {"business_id": BID}
 st.header(biz_name)
 
 PLANNED, BASELINE = "#257de0", "#ec4647"
+FACTORS = {
+    "inflow_stability": "Steady income", "net_cash_margin": "Cash margin", "obligation_consistency": "Bills paid on time",
+    "digital_footprint": "Digital payments", "receivables_quality": "Customers pay on time", "buyer_concentration": "Many customers",
+    "liquidity_buffer": "Cash reserve",
+}
 STAGE = {"ready": "✅ Ready", "written": "📝 Written, not run on Huawei yet", "planned": "🗓️ Planned"}
 LEVERS = {
     "send_reminders": ("📨", "Remind customers"),
@@ -320,7 +341,7 @@ with tabs[3]:
                 st.session_state.agent = res
         res = st.session_state.get("agent")
         if res:
-            st.success(res["answer"])
+            text_box(res["answer"], "mf-answer")
             left, right = st.columns(2)
             with left:
                 st.markdown("#### What it did")
@@ -340,9 +361,7 @@ with tabs[3]:
             for m in waiting:
                 with st.container(border=True):
                     st.markdown(f"**{m['title']}**" + (f" · {egp(m['amount'])}" if m["amount"] else ""))
-                    direction = "rtl" if any("\u0600" <= ch <= "\u06ff" for ch in m["message"][:20]) else "ltr"
-                    safe = m["message"].replace("&", "&amp;").replace("<", "&lt;")
-                    st.markdown(f"<div class='mf-msg' dir='{direction}'>{safe}</div>", unsafe_allow_html=True)
+                    text_box(m["message"], "mf-msg")
                     if "actions:approve" in perms:
                         b1, b2, _ = st.columns([1, 1, 4])
                         for col, label, verb in ((b1, "Approve", "approve"), (b2, "Reject", "reject")):
@@ -386,7 +405,7 @@ with tabs[3]:
             if err:
                 st.error(err)
             else:
-                st.info(ans["answer"])
+                text_box(ans["answer"], "mf-answer")
                 st.caption(f"{ans['planner']} · tools: {', '.join(t['tool'] for t in ans['trace']) or 'none'} · numbers verified: {'yes' if ans['numbers_verified'] else 'no'}")
 
 # ---------------------------------------------------------------------------
@@ -408,9 +427,10 @@ with tabs[4]:
         kpi(c[3], "Annualised turnover", egp(dossier["metrics"]["annualised_turnover"]))
         st.markdown("#### Why this score")
         bd = pd.DataFrame(dossier["breakdown"])
+        bd["factor"] = bd["factor"].map(FACTORS).fillna(bd["factor"])
         chart = alt.Chart(bd).mark_bar().encode(
             x=alt.X("contribution:Q", title="Points contributed"),
-            y=alt.Y("factor:N", sort="-x", title=None),
+            y=alt.Y("factor:N", sort="-x", title=None, axis=alt.Axis(labelLimit=220)),
             color=alt.Color("sub_score:Q", scale=alt.Scale(scheme="redyellowgreen", domain=[0, 100]), title="Sub-score"),
             tooltip=["factor", "sub_score", "weight", "contribution", "explanation"],
         ).properties(height=260)

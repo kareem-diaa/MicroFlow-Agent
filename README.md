@@ -9,7 +9,7 @@ Elsewedy University of Technology (SUT), Egypt
 
 ## The problem
 
-Mona sells bakery supplies in Cairo. Her business makes a profit, but hotels and hospitals pay her weeks late, and salaries do not wait. She finds out on the day the money is missing, and then the only quick answer is an expensive loan.
+Mona sells bakery supplies in Cairo. She has good customers, but hotels and hospitals pay her weeks late, and salaries do not wait. She finds out on the day the money is missing, and then the only quick answer is an expensive loan.
 
 *Mona and her business are fictional. All data in this repository is synthetic.*
 
