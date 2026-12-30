@@ -75,41 +75,44 @@ def cash_path(p: dict) -> None:
 
 
 def cost(p: dict) -> None:
-    by = {a["name"]: a for a in p["alternatives"]}
-    names = ["Loan only", "Factoring only", "Rescue plan"]
-    fig, ax = plt.subplots(figsize=(10, 3.9))
-    fig.subplots_adjust(left=0.17, right=0.95, top=0.72, bottom=0.05)
-    for i, n in enumerate(names):
-        a = by[n]
-        ax.barh(i, a["total_cost"], height=0.52, color=BLUE if n == "Rescue plan" else GREY)
-        note = f"  EGP {a['total_cost']:,.0f}   borrows {a['borrowed']:,.0f},  risk {a['shortfall_risk']:.0%}" + ("" if a["meets_target"] else " (above the 10% limit)")
-        ax.text(a["total_cost"], i, note, va="center", fontsize=11.5)
-    ax.set_yticks(range(3), names, fontsize=12.5, color=INK)
+    by, f = {a["name"]: a for a in p["alternatives"]}, p["fallback"]
+    plan, safe = by["Rescue plan"], [a for a in p["alternatives"] if a["meets_target"] and a["name"] != "Rescue plan"]
+    rows = [("Only a loan", by["Loan only"]), ("Rescue plan, nobody\nagrees, then the fallback", f), ("Only selling invoices", by["Factoring only"]),
+            ("Rescue plan, people\nrespond as we expect", plan)]
+    fig, ax = plt.subplots(figsize=(10, 4.6))
+    fig.subplots_adjust(left=0.26, right=0.95, top=0.76, bottom=0.05)
+    for i, (_, a) in enumerate(rows):
+        ax.barh(i, a["total_cost"], height=0.55, color=BLUE if a is plan or a is f else GREY)
+        ax.text(a["total_cost"], i, f"  EGP {a['total_cost']:,.0f},  risk {a['shortfall_risk']:.0%}", va="center", fontsize=11.5)
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows], fontsize=12, color=INK)
     ax.invert_yaxis()
-    ax.set_xlim(0, by["Loan only"]["total_cost"] * 1.75)
+    ax.set_xlim(0, by["Loan only"]["total_cost"] * 1.4)
     ax.set_xticks([])
     ax.spines["bottom"].set_visible(False)
     ax.tick_params(length=0)
-    save(fig, "cost_comparison.png", f"Same safety target, EGP {by['Rescue plan']['total_cost']:,.0f} instead of EGP {by['Loan only']['total_cost']:,.0f}",
-         "Total cost of each option. Risk = chance that the balance goes below zero within 13 weeks.")
+    save(fig, "cost_comparison.png", f"EGP {plan['total_cost']:,.0f} if people agree, instead of EGP {min(a['total_cost'] for a in safe):,.0f}",
+         "Total cost of each safe way out. Risk = chance that the balance goes below zero within 13 weeks.")
 
 
-def refusals(p: dict) -> None:
-    rows = [("Everyone agrees", p["plan"]["shortfall_risk"])] + [(s["case"], s["shortfall_risk"]) for s in p["sensitivity"]] + [("Plan B, if suppliers refuse", p["plan_b"]["shortfall_risk"])]
+def three_cases(p: dict) -> None:
+    risk = {c["case"]: next(o["shortfall_risk"] for o in c["options"] if o["name"] == "Rescue plan") for c in p["cases"]}
+    f = p["fallback"]
+    rows = [("People respond better\nthan we expect", risk["optimistic"]), ("People respond\nas we expect", risk["expected"]),
+            ("Nobody agrees", risk["pessimistic"]), ("Nobody agrees, and the\nowner uses the fallback", f["shortfall_risk"])]
     fig, ax = plt.subplots(figsize=(10, 4.3))
     fig.subplots_adjust(left=0.27, right=0.93, top=0.74, bottom=0.06)
     for i, (_, v) in enumerate(rows):
         ax.barh(i, v, height=0.55, color=BLUE if v <= p["risk_target"] + 1e-9 else GREY)
         ax.text(p["risk_target"] if v < p["risk_target"] else v, i, f"  {v:.0%}", va="center", fontsize=12)
     ax.axvline(p["risk_target"], color=INK, lw=1, ls=(0, (4, 3)))
-    ax.text(p["risk_target"], -0.62, " our limit: 10%", fontsize=11, color=SOFT)
+    ax.text(p["risk_target"], -0.55, " our limit: 10%", fontsize=11, color=SOFT)
     ax.set_yticks(range(len(rows)), [r[0] for r in rows], fontsize=12, color=INK)
     ax.invert_yaxis()
     ax.set_xlim(0, 0.6)
     ax.set_xticks([])
     ax.spines["bottom"].set_visible(False)
     ax.tick_params(length=0)
-    save(fig, "if_people_say_no.png", "The plan depends on people, so the agent prepares a plan B", "Chance of running out of cash within 13 weeks.")
+    save(fig, "if_people_say_no.png", "The plan depends on people, so it comes with a fallback", "Chance of running out of cash within 13 weeks, with the rescue plan. The cases are our assumptions.")
 
 
 if __name__ == "__main__":
@@ -117,5 +120,5 @@ if __name__ == "__main__":
     plan = rescue_plan(sample_analysis())
     cash_path(plan)
     cost(plan)
-    refusals(plan)
+    three_cases(plan)
     print("Charts written to docs/images")

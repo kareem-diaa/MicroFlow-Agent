@@ -28,7 +28,7 @@ Mona sells bakery supplies in Cairo. She has good customers, but hotels and hosp
 
 ![Cost comparison](docs/images/cost_comparison.png)
 
-A loan would solve Mona's problem for EGP 28,232. The agent reaches the same safety target for **EGP 1,980**: it reminds customers about 18 invoices, asks suppliers for two more weeks on 20% of each bill, and sells one invoice to a factoring company. If suppliers say no, plan B is ready for EGP 4,830. [How it works](docs/RESCUE_PLAN.md)
+The cheapest single way out for Mona is selling invoices for EGP 19,175; a loan costs EGP 26,706. The agent reaches the same safety target for **EGP 1,980**: it reminds customers about 18 invoices, asks suppliers for two more weeks on 20% of each bill, and sells one invoice to a factoring company. This needs people to say yes. If nobody does, the agent has a fallback with a date: decide by 9 November on a loan, for EGP 25,781 in total. [How it works](docs/RESCUE_PLAN.md)
 
 ## Huawei technology
 
@@ -79,7 +79,7 @@ python scripts/check_llm.py
 
 ```bash
 python -m pytest -q                    # tests
-python scripts/evaluate_agent.py       # 22 questions, 14 attacks, 1 full mission
+python scripts/evaluate_agent.py       # 24 questions, 14 attacks, 1 full mission
 python scripts/run_sandbox_demo.py     # full run and 15 security tests, saved in evidence/
 ```
 

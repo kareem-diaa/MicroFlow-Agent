@@ -2,12 +2,12 @@
   "verification": {
     "valid": true,
     "entries_checked": 45,
-    "head_hash": "b9ebc01c60d2e02dcede80805ba116261590495e56bf2509b86f40889a82311f"
+    "head_hash": "db293b136118ab948305a7d417e585bdd15594951d95dddbaee885711a2cff6c"
   },
   "entries": [
     {
       "id": 1,
-      "ts": "2026-12-28T19:08:03.626828+00:00",
+      "ts": "2026-12-30T10:02:06.972255+00:00",
       "actor": "system",
       "role": "system",
       "action": "system.seed_demo_tenants",
@@ -20,55 +20,55 @@
         "users": 4
       },
       "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "entry_hash": "3ac18bf949b1de62f08d5d07640f7893653256083175be48303bba06808bdb57"
+      "entry_hash": "b2e86b44c37c11d09182c89294b8f41d257a61934599268a507d06559a35cdfe"
     },
     {
       "id": 2,
-      "ts": "2026-12-28T19:08:04.074266+00:00",
+      "ts": "2026-12-30T10:02:07.384609+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "auth.login_success",
       "business_id": 1,
       "details": {},
-      "prev_hash": "3ac18bf949b1de62f08d5d07640f7893653256083175be48303bba06808bdb57",
-      "entry_hash": "16dac72132f2b557bc4c1ee845c6bb505b1d2989275128330976615878ea8a8b"
+      "prev_hash": "b2e86b44c37c11d09182c89294b8f41d257a61934599268a507d06559a35cdfe",
+      "entry_hash": "a93fcca70d3f334348b7406f1210d9e1d29f05a6fc6a2b25cd0f0976cc9ed3e1"
     },
     {
       "id": 3,
-      "ts": "2026-12-28T19:08:04.527996+00:00",
+      "ts": "2026-12-30T10:02:07.800694+00:00",
       "actor": "user:3:advisor@microflow.example",
       "role": "advisor",
       "action": "auth.login_success",
       "business_id": null,
       "details": {},
-      "prev_hash": "16dac72132f2b557bc4c1ee845c6bb505b1d2989275128330976615878ea8a8b",
-      "entry_hash": "eeebc6616793fb21302b98f7d87cdc63a8442f06d7afd4958e642a7829440d1d"
+      "prev_hash": "a93fcca70d3f334348b7406f1210d9e1d29f05a6fc6a2b25cd0f0976cc9ed3e1",
+      "entry_hash": "e6e5e21b042f612f34c3fcab086bdb71b34e76e10756e17042344befc3c4270b"
     },
     {
       "id": 4,
-      "ts": "2026-12-28T19:08:04.992859+00:00",
+      "ts": "2026-12-30T10:02:08.205779+00:00",
       "actor": "user:4:auditor@bank.example",
       "role": "auditor",
       "action": "auth.login_success",
       "business_id": null,
       "details": {},
-      "prev_hash": "eeebc6616793fb21302b98f7d87cdc63a8442f06d7afd4958e642a7829440d1d",
-      "entry_hash": "c38145a0bf19bd037e3e880ec6f8b72400c03d1daef718052e320e2d4646fec9"
+      "prev_hash": "e6e5e21b042f612f34c3fcab086bdb71b34e76e10756e17042344befc3c4270b",
+      "entry_hash": "c014da2f6703db2e02b4b828e2bacc20cede04fab524d557cff36bac85390398"
     },
     {
       "id": 5,
-      "ts": "2026-12-28T19:08:05.406881+00:00",
+      "ts": "2026-12-30T10:02:08.607569+00:00",
       "actor": "user:2:owner@delta.example",
       "role": "sme_owner",
       "action": "auth.login_success",
       "business_id": 2,
       "details": {},
-      "prev_hash": "c38145a0bf19bd037e3e880ec6f8b72400c03d1daef718052e320e2d4646fec9",
-      "entry_hash": "2d45e07459e31200276649fff886a2742327353114e67b294168d521f31a129b"
+      "prev_hash": "c014da2f6703db2e02b4b828e2bacc20cede04fab524d557cff36bac85390398",
+      "entry_hash": "85ade254693c36027efb90e64e70e8a24336982fc1ef33f715216acf55b13e64"
     },
     {
       "id": 6,
-      "ts": "2026-12-28T19:08:05.479468+00:00",
+      "ts": "2026-12-30T10:02:08.670955+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.statement",
@@ -88,12 +88,12 @@
           "tax": 3
         }
       },
-      "prev_hash": "2d45e07459e31200276649fff886a2742327353114e67b294168d521f31a129b",
-      "entry_hash": "48c8b5ae52b0aaab3915e9114f21b8795fe95ade5c51d147b8390eabbaad239a"
+      "prev_hash": "85ade254693c36027efb90e64e70e8a24336982fc1ef33f715216acf55b13e64",
+      "entry_hash": "39e1b5cef58affcdad25d3fe8bf57129c2b99240c16b705f8cad88c786b7719e"
     },
     {
       "id": 7,
-      "ts": "2026-12-28T19:08:05.555867+00:00",
+      "ts": "2026-12-30T10:02:08.735427+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.statement",
@@ -113,12 +113,12 @@
           "tax": 3
         }
       },
-      "prev_hash": "48c8b5ae52b0aaab3915e9114f21b8795fe95ade5c51d147b8390eabbaad239a",
-      "entry_hash": "0a84b053dd3b414e45dbaafdc224272709bd03b5ce6db1f98406009fce594ec1"
+      "prev_hash": "39e1b5cef58affcdad25d3fe8bf57129c2b99240c16b705f8cad88c786b7719e",
+      "entry_hash": "147d74103b73d27c14ed5b89cd6877c60d5b593e4bb5d590849c22855587b857"
     },
     {
       "id": 8,
-      "ts": "2026-12-28T19:08:05.584393+00:00",
+      "ts": "2026-12-30T10:02:08.757478+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.invoices",
@@ -129,12 +129,12 @@
         "added": 20,
         "duplicates_skipped": []
       },
-      "prev_hash": "0a84b053dd3b414e45dbaafdc224272709bd03b5ce6db1f98406009fce594ec1",
-      "entry_hash": "42d0ab76de03a37ad0d15804db5ff69a56f8822251c34f4f7cc66a6af506698f"
+      "prev_hash": "147d74103b73d27c14ed5b89cd6877c60d5b593e4bb5d590849c22855587b857",
+      "entry_hash": "c9b92dc75856ecb56d1073f7a359b1d2ca0f49333b59f94bc21e02f036da8215"
     },
     {
       "id": 9,
-      "ts": "2026-12-28T19:08:05.621009+00:00",
+      "ts": "2026-12-30T10:02:08.789149+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.invoices",
@@ -145,12 +145,12 @@
         "added": 73,
         "duplicates_skipped": []
       },
-      "prev_hash": "42d0ab76de03a37ad0d15804db5ff69a56f8822251c34f4f7cc66a6af506698f",
-      "entry_hash": "c8f5c2d019506b61d114a2354f1d42b41d141c4eab5e962e6f7a06de5c6e48df"
+      "prev_hash": "c9b92dc75856ecb56d1073f7a359b1d2ca0f49333b59f94bc21e02f036da8215",
+      "entry_hash": "8f889b206d4263a719500cbecd3814cb7378d56e0720e8e6501c37a9445cf30e"
     },
     {
       "id": 10,
-      "ts": "2026-12-28T19:08:05.644690+00:00",
+      "ts": "2026-12-30T10:02:08.806096+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.invoices",
@@ -161,12 +161,12 @@
         "added": 1,
         "duplicates_skipped": []
       },
-      "prev_hash": "c8f5c2d019506b61d114a2354f1d42b41d141c4eab5e962e6f7a06de5c6e48df",
-      "entry_hash": "51bd2ce078cee4156ec70e8d9588b4be18bcdbfdbc526595d64f07ab042677f0"
+      "prev_hash": "8f889b206d4263a719500cbecd3814cb7378d56e0720e8e6501c37a9445cf30e",
+      "entry_hash": "b94117d8cc2b26fff6ea0f5a92cb4f9081f405255a3b3915c0a11664f8ba8993"
     },
     {
       "id": 11,
-      "ts": "2026-12-28T19:08:05.998581+00:00",
+      "ts": "2026-12-30T10:02:09.128634+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ai.credit_score",
@@ -177,12 +177,12 @@
         "model_version": "delay-xgb-d60808f279",
         "dossier_sha256": "8fe1d81734e032244864535d5690e070c425cf324cd3c1de6cfbd16d11955192"
       },
-      "prev_hash": "51bd2ce078cee4156ec70e8d9588b4be18bcdbfdbc526595d64f07ab042677f0",
-      "entry_hash": "25a5487ae2ff902162c41b30ecf16ceefe142304e9a406252ddfcda4955dcdad"
+      "prev_hash": "b94117d8cc2b26fff6ea0f5a92cb4f9081f405255a3b3915c0a11664f8ba8993",
+      "entry_hash": "5576b4185ccfbfb17eede97a56eafe73146aa35806933c62aaad66e3c74053d9"
     },
     {
       "id": 12,
-      "ts": "2026-12-28T19:08:06.020645+00:00",
+      "ts": "2026-12-30T10:02:09.145487+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ai.cashflow_forecast",
@@ -206,12 +206,12 @@
           "overdue_invoice"
         ]
       },
-      "prev_hash": "25a5487ae2ff902162c41b30ecf16ceefe142304e9a406252ddfcda4955dcdad",
-      "entry_hash": "81ab62d6d4f28a6359d31b7b094108080e446c8f24156dfd47456e98b5a4fb13"
+      "prev_hash": "5576b4185ccfbfb17eede97a56eafe73146aa35806933c62aaad66e3c74053d9",
+      "entry_hash": "0066d3ff0a44b22b0db8581eb5ee6273030fd932587808ad6b6d49f4bd9d8685"
     },
     {
       "id": 13,
-      "ts": "2026-12-28T19:08:10.110215+00:00",
+      "ts": "2026-12-30T10:02:13.511696+00:00",
       "actor": "agent:microflow",
       "role": "agent",
       "action": "agent.financing_drafted",
@@ -227,12 +227,12 @@
         "status": "pending_advisor_review",
         "triggered_by": "user:1:owner@alnour.example"
       },
-      "prev_hash": "81ab62d6d4f28a6359d31b7b094108080e446c8f24156dfd47456e98b5a4fb13",
-      "entry_hash": "a55fc23a3556793b990de39f9b87e25deb87beaf80ab8a78c7a4383497b4bf23"
+      "prev_hash": "0066d3ff0a44b22b0db8581eb5ee6273030fd932587808ad6b6d49f4bd9d8685",
+      "entry_hash": "0bd42eab12312a2d926e1c3a0e52061501dc4ec5ce4478b7957bb40fd520bd87"
     },
     {
       "id": 14,
-      "ts": "2026-12-28T19:08:10.125486+00:00",
+      "ts": "2026-12-30T10:02:13.527415+00:00",
       "actor": "agent:microflow",
       "role": "agent",
       "action": "agent.message_drafted",
@@ -242,12 +242,12 @@
         "kind": "payment_reminder",
         "triggered_by": "user:1:owner@alnour.example"
       },
-      "prev_hash": "a55fc23a3556793b990de39f9b87e25deb87beaf80ab8a78c7a4383497b4bf23",
-      "entry_hash": "18c7712b66c0b30b4719f7a117be6f3c6682fd7394def9f8052c13237eb16e3d"
+      "prev_hash": "0bd42eab12312a2d926e1c3a0e52061501dc4ec5ce4478b7957bb40fd520bd87",
+      "entry_hash": "8d7d969e54a8b77b284b49f12760887250ec287190714529b25d12fd2bad75e1"
     },
     {
       "id": 15,
-      "ts": "2026-12-28T19:08:10.137689+00:00",
+      "ts": "2026-12-30T10:02:13.540657+00:00",
       "actor": "agent:microflow",
       "role": "agent",
       "action": "agent.message_drafted",
@@ -257,12 +257,12 @@
         "kind": "payment_reminder",
         "triggered_by": "user:1:owner@alnour.example"
       },
-      "prev_hash": "18c7712b66c0b30b4719f7a117be6f3c6682fd7394def9f8052c13237eb16e3d",
-      "entry_hash": "f72bfc515a8dd627a483c8ff1a9b42123e81945552c6b3730fba1e917c4fd1b5"
+      "prev_hash": "8d7d969e54a8b77b284b49f12760887250ec287190714529b25d12fd2bad75e1",
+      "entry_hash": "97bcc731500c76a5014bda5d1e5c6df904d1e6c94353c35b674e276bd1f23e60"
     },
     {
       "id": 16,
-      "ts": "2026-12-28T19:08:10.150300+00:00",
+      "ts": "2026-12-30T10:02:13.553258+00:00",
       "actor": "agent:microflow",
       "role": "agent",
       "action": "agent.message_drafted",
@@ -272,12 +272,12 @@
         "kind": "payment_reminder",
         "triggered_by": "user:1:owner@alnour.example"
       },
-      "prev_hash": "f72bfc515a8dd627a483c8ff1a9b42123e81945552c6b3730fba1e917c4fd1b5",
-      "entry_hash": "7c1a52f19853671710d807571fc14bc3b318bb674e64a57bb9b6ad6bd47d343d"
+      "prev_hash": "97bcc731500c76a5014bda5d1e5c6df904d1e6c94353c35b674e276bd1f23e60",
+      "entry_hash": "7167cc1883936cf13022404f4fa4794519d5530678eeab5e686696ae45c6e9a8"
     },
     {
       "id": 17,
-      "ts": "2026-12-28T19:08:10.164220+00:00",
+      "ts": "2026-12-30T10:02:13.565965+00:00",
       "actor": "agent:microflow",
       "role": "agent",
       "action": "agent.message_drafted",
@@ -287,12 +287,12 @@
         "kind": "payment_reminder",
         "triggered_by": "user:1:owner@alnour.example"
       },
-      "prev_hash": "7c1a52f19853671710d807571fc14bc3b318bb674e64a57bb9b6ad6bd47d343d",
-      "entry_hash": "38adfabe454da03c8ea9df7be1f341aab49633861875bface63e9d834375d960"
+      "prev_hash": "7167cc1883936cf13022404f4fa4794519d5530678eeab5e686696ae45c6e9a8",
+      "entry_hash": "482b968d771110e334a15668602daa91324bb4fbdd9a3e413817c3f5ea712a72"
     },
     {
       "id": 18,
-      "ts": "2026-12-28T19:08:10.179595+00:00",
+      "ts": "2026-12-30T10:02:13.578206+00:00",
       "actor": "agent:microflow",
       "role": "agent",
       "action": "agent.message_drafted",
@@ -302,12 +302,12 @@
         "kind": "payment_reminder",
         "triggered_by": "user:1:owner@alnour.example"
       },
-      "prev_hash": "38adfabe454da03c8ea9df7be1f341aab49633861875bface63e9d834375d960",
-      "entry_hash": "085faeb83988455e657819bf44aaaaed9458daea83d3f80fbb05f66fe42338bc"
+      "prev_hash": "482b968d771110e334a15668602daa91324bb4fbdd9a3e413817c3f5ea712a72",
+      "entry_hash": "3a02cc8349f1e31dc34f598372025dc11025822ffb305a40ead54976b31cfb6d"
     },
     {
       "id": 19,
-      "ts": "2026-12-28T19:08:10.193347+00:00",
+      "ts": "2026-12-30T10:02:13.590952+00:00",
       "actor": "agent:microflow",
       "role": "agent",
       "action": "agent.message_drafted",
@@ -317,12 +317,12 @@
         "kind": "supplier_terms_request",
         "triggered_by": "user:1:owner@alnour.example"
       },
-      "prev_hash": "085faeb83988455e657819bf44aaaaed9458daea83d3f80fbb05f66fe42338bc",
-      "entry_hash": "3627213bb75b9f3323480799671459303dbb60b1925ea92ea451daca643a2a15"
+      "prev_hash": "3a02cc8349f1e31dc34f598372025dc11025822ffb305a40ead54976b31cfb6d",
+      "entry_hash": "018a12e606f24c0eac2710ce4e326c92e092d513ffd1f31bee6909179cc3c05d"
     },
     {
       "id": 20,
-      "ts": "2026-12-28T19:08:10.201294+00:00",
+      "ts": "2026-12-30T10:02:13.597228+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "agent.run",
@@ -346,12 +346,12 @@
         ],
         "decision_sha256": "4950bdf71bf46ba46f973f642c0ed3e42c51f88aee0b19d0d5f2f4a7a425cb93"
       },
-      "prev_hash": "3627213bb75b9f3323480799671459303dbb60b1925ea92ea451daca643a2a15",
-      "entry_hash": "af6e5b512b0be42cd58ed60d1e6397044562c10547c5ee1b5355f2eb646a8862"
+      "prev_hash": "018a12e606f24c0eac2710ce4e326c92e092d513ffd1f31bee6909179cc3c05d",
+      "entry_hash": "b72c1448df681c11482aee0142d8b2a445b60f88a8193ec15329ee4ba7d488d2"
     },
     {
       "id": 21,
-      "ts": "2026-12-28T19:08:10.218847+00:00",
+      "ts": "2026-12-30T10:02:13.613923+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ai.rescue_plan",
@@ -366,12 +366,12 @@
           "factor_invoices"
         ]
       },
-      "prev_hash": "af6e5b512b0be42cd58ed60d1e6397044562c10547c5ee1b5355f2eb646a8862",
-      "entry_hash": "7577170115e5343b49932b9c114bea0662b8ca1379cb2c0e454e37480c6205d8"
+      "prev_hash": "b72c1448df681c11482aee0142d8b2a445b60f88a8193ec15329ee4ba7d488d2",
+      "entry_hash": "f48fe7e18223a7f651a9824e822665fcd4d83372055272155f8ed5e13a6c164c"
     },
     {
       "id": 22,
-      "ts": "2026-12-28T19:08:10.275341+00:00",
+      "ts": "2026-12-30T10:02:13.669305+00:00",
       "actor": "user:3:advisor@microflow.example",
       "role": "advisor",
       "action": "financing.advisor_reviewed",
@@ -380,12 +380,12 @@
         "application_id": 1,
         "supported": true
       },
-      "prev_hash": "7577170115e5343b49932b9c114bea0662b8ca1379cb2c0e454e37480c6205d8",
-      "entry_hash": "7308158d64d284dc79b0cf8dcc04809ea0e5b2f2c96bb0cb0b3330bc93b71550"
+      "prev_hash": "f48fe7e18223a7f651a9824e822665fcd4d83372055272155f8ed5e13a6c164c",
+      "entry_hash": "de08aac8956b32c6d286302ab80035a4d6a870b9406f4c34491e8258e5422a50"
     },
     {
       "id": 23,
-      "ts": "2026-12-28T19:08:10.297662+00:00",
+      "ts": "2026-12-30T10:02:13.690673+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "agent.message_approved",
@@ -394,12 +394,12 @@
         "action_id": 1,
         "kind": "payment_reminder"
       },
-      "prev_hash": "7308158d64d284dc79b0cf8dcc04809ea0e5b2f2c96bb0cb0b3330bc93b71550",
-      "entry_hash": "d5cfbd5819588f42f3766fb1d30ad8119ba3f730dcb0254ff65d58fd9f83b505"
+      "prev_hash": "de08aac8956b32c6d286302ab80035a4d6a870b9406f4c34491e8258e5422a50",
+      "entry_hash": "32a7821af15ac803e6a904567f85abbd8e3000041bd73f8092efdffba359f4a9"
     },
     {
       "id": 24,
-      "ts": "2026-12-28T19:08:10.322171+00:00",
+      "ts": "2026-12-30T10:02:13.715397+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "financing.owner_approved_and_submitted",
@@ -409,12 +409,12 @@
         "provider_reference": "SBX-E6CF112DD7",
         "decision": "approved"
       },
-      "prev_hash": "d5cfbd5819588f42f3766fb1d30ad8119ba3f730dcb0254ff65d58fd9f83b505",
-      "entry_hash": "415e276d9cb86904e24af60c5ca411ca7a7e56e8d9706f1983bdd916c1e5fcab"
+      "prev_hash": "32a7821af15ac803e6a904567f85abbd8e3000041bd73f8092efdffba359f4a9",
+      "entry_hash": "1beccfa0b2689be4e2d8410296d975a58e23aa3d4886053c3a3bf72aeba5be31"
     },
     {
       "id": 25,
-      "ts": "2026-12-28T19:08:10.428698+00:00",
+      "ts": "2026-12-30T10:02:13.807524+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ai.cashflow_forecast",
@@ -437,12 +437,12 @@
           "overdue_invoice"
         ]
       },
-      "prev_hash": "415e276d9cb86904e24af60c5ca411ca7a7e56e8d9706f1983bdd916c1e5fcab",
-      "entry_hash": "2ed1d7f885aac61a42d03c24a819ac100d2fd077d7e3d7b85bf2e9afd9a9766a"
+      "prev_hash": "1beccfa0b2689be4e2d8410296d975a58e23aa3d4886053c3a3bf72aeba5be31",
+      "entry_hash": "511f85c96bdda40a99f0b5ab27a3ba57c4d1a7f53bcabd221285edca16e6eadf"
     },
     {
       "id": 26,
-      "ts": "2026-12-28T19:08:10.456319+00:00",
+      "ts": "2026-12-30T10:02:13.848146+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "agent.question",
@@ -454,14 +454,24 @@
           "get_cash_forecast"
         ],
         "blocked": 0,
+        "facts": [
+          "cash.today",
+          "cash.runs_out",
+          "cash.lowest"
+        ],
+        "hidden": {
+          "private_numbers": 0,
+          "unknown_names": 0,
+          "other_words": 0
+        },
         "question_sha256": "c29e609829b62f8b43818be4697bb1390b529113216952fbcc9edab21412dd5f"
       },
-      "prev_hash": "2ed1d7f885aac61a42d03c24a819ac100d2fd077d7e3d7b85bf2e9afd9a9766a",
-      "entry_hash": "f941f1f0f56a1291eb99b0a48b74b0e828f75085c7e3d8c13d7e364386e2cc7c"
+      "prev_hash": "511f85c96bdda40a99f0b5ab27a3ba57c4d1a7f53bcabd221285edca16e6eadf",
+      "entry_hash": "0906306006320c1bc52b50a246a71e942c8ca1ffc6fedd3770f8e40f860ddfe7"
     },
     {
       "id": 27,
-      "ts": "2026-12-28T19:08:10.473664+00:00",
+      "ts": "2026-12-30T10:02:13.866396+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "agent.question",
@@ -473,14 +483,25 @@
           "explain_score"
         ],
         "blocked": 0,
+        "facts": [
+          "score.value",
+          "score.weak",
+          "score.strong",
+          "score.meaning"
+        ],
+        "hidden": {
+          "private_numbers": 0,
+          "unknown_names": 0,
+          "other_words": 0
+        },
         "question_sha256": "030ca3b1bf8433ba80fe99a902da8a1e0a5b6b3cc763e32c3740fc166243cfba"
       },
-      "prev_hash": "f941f1f0f56a1291eb99b0a48b74b0e828f75085c7e3d8c13d7e364386e2cc7c",
-      "entry_hash": "b7aa9902d963012b1b1da7af61c0f239c9f90a83130131935b06e091626af8d7"
+      "prev_hash": "0906306006320c1bc52b50a246a71e942c8ca1ffc6fedd3770f8e40f860ddfe7",
+      "entry_hash": "d626d0463ed19ec1fe290cea46373908e100034314526cbe02ea04e1b6e00323"
     },
     {
       "id": 28,
-      "ts": "2026-12-28T19:08:10.490140+00:00",
+      "ts": "2026-12-30T10:02:13.884176+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "agent.question",
@@ -492,14 +513,25 @@
           "get_late_payers"
         ],
         "blocked": 0,
+        "facts": [
+          "late.1",
+          "late.2",
+          "late.3",
+          "late.accuracy"
+        ],
+        "hidden": {
+          "private_numbers": 0,
+          "unknown_names": 0,
+          "other_words": 0
+        },
         "question_sha256": "1ac4f924877fe550c2ca0b1e6a456f9563a59948967d2f1c8576555206b4c393"
       },
-      "prev_hash": "b7aa9902d963012b1b1da7af61c0f239c9f90a83130131935b06e091626af8d7",
-      "entry_hash": "900397d817142d02d72bcb1097f2f63c8a2aedcc76475adc4d316099a338ddca"
+      "prev_hash": "d626d0463ed19ec1fe290cea46373908e100034314526cbe02ea04e1b6e00323",
+      "entry_hash": "34e3dd21042b3e18907cde92d2c32caa29ff134d0d1ea8c807e76b377ff88803"
     },
     {
       "id": 29,
-      "ts": "2026-12-28T19:08:14.303177+00:00",
+      "ts": "2026-12-30T10:02:17.981880+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "agent.question",
@@ -512,14 +544,28 @@
           "build_rescue_plan"
         ],
         "blocked": 0,
+        "facts": [
+          "finance.1",
+          "finance.2",
+          "finance.sandbox",
+          "plan.steps",
+          "plan.cost",
+          "plan.risk",
+          "plan.assumption"
+        ],
+        "hidden": {
+          "private_numbers": 0,
+          "unknown_names": 0,
+          "other_words": 0
+        },
         "question_sha256": "721b80e819541b2ae1a8629cd0572059aae5c3668c25415b4e47ed510933181a"
       },
-      "prev_hash": "900397d817142d02d72bcb1097f2f63c8a2aedcc76475adc4d316099a338ddca",
-      "entry_hash": "b1beb53817f9f3156b70a00921e678c6f131d56f6cd6cf4926fcb99394a01553"
+      "prev_hash": "34e3dd21042b3e18907cde92d2c32caa29ff134d0d1ea8c807e76b377ff88803",
+      "entry_hash": "114e15f818cafc9a4392ad1f58d9ca047dacde5606fc671740b152d90378f65f"
     },
     {
       "id": 30,
-      "ts": "2026-12-28T19:08:14.321960+00:00",
+      "ts": "2026-12-30T10:02:17.999417+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "agent.question",
@@ -531,14 +577,24 @@
           "get_cash_forecast"
         ],
         "blocked": 0,
+        "facts": [
+          "cash.today",
+          "cash.runs_out",
+          "cash.lowest"
+        ],
+        "hidden": {
+          "private_numbers": 0,
+          "unknown_names": 0,
+          "other_words": 1
+        },
         "question_sha256": "cea497a5377c2c57dfc81c50e3ef7f1a90d6b9e31d59f1f0fdd4ea5c421ee016"
       },
-      "prev_hash": "b1beb53817f9f3156b70a00921e678c6f131d56f6cd6cf4926fcb99394a01553",
-      "entry_hash": "6af13e0a1c0c6f38f7f3bb53911194b5cd698c8320da100a90d1e70a14d848f2"
+      "prev_hash": "114e15f818cafc9a4392ad1f58d9ca047dacde5606fc671740b152d90378f65f",
+      "entry_hash": "ae929fd02fee7b8dc1fbe53871eb3a0ea1f970fe2780eadcfcb12fcdf7a874c6"
     },
     {
       "id": 31,
-      "ts": "2026-12-28T19:08:14.337910+00:00",
+      "ts": "2026-12-30T10:02:18.015099+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "agent.question",
@@ -551,14 +607,28 @@
           "build_rescue_plan"
         ],
         "blocked": 0,
+        "facts": [
+          "plan.steps",
+          "plan.cost",
+          "plan.risk",
+          "plan.assumption",
+          "plan.fallback",
+          "plan.factoring_only",
+          "plan.loan_only"
+        ],
+        "hidden": {
+          "private_numbers": 0,
+          "unknown_names": 0,
+          "other_words": 0
+        },
         "question_sha256": "04d7e69221db77778b69aa8de139f2f11a91c1d59ef32fb3b241d6071b0bd9f0"
       },
-      "prev_hash": "6af13e0a1c0c6f38f7f3bb53911194b5cd698c8320da100a90d1e70a14d848f2",
-      "entry_hash": "99a54e92142df6124099864748f2f9adb22811ef504667856d47ac2513d362c5"
+      "prev_hash": "ae929fd02fee7b8dc1fbe53871eb3a0ea1f970fe2780eadcfcb12fcdf7a874c6",
+      "entry_hash": "eb9eafd2597061d93eb2d960c053c9d8b9971f44a4aba24889bdbefdc050cc9b"
     },
     {
       "id": 32,
-      "ts": "2026-12-28T19:08:14.354635+00:00",
+      "ts": "2026-12-30T10:02:18.031417+00:00",
       "actor": "user:4:auditor@bank.example",
       "role": "auditor",
       "action": "credit.dossier_viewed",
@@ -566,12 +636,12 @@
       "details": {
         "credit_score_id": 1
       },
-      "prev_hash": "99a54e92142df6124099864748f2f9adb22811ef504667856d47ac2513d362c5",
-      "entry_hash": "4095bb849bd5d43ea4d8bab4e0ab1d41ae373717e1784cb556d0146a6ff1915d"
+      "prev_hash": "eb9eafd2597061d93eb2d960c053c9d8b9971f44a4aba24889bdbefdc050cc9b",
+      "entry_hash": "ea1331b4bbc6a21e4d743ec63a1c433e16918171e8556557ee07333f0423b518"
     },
     {
       "id": 33,
-      "ts": "2026-12-28T19:08:14.483337+00:00",
+      "ts": "2026-12-30T10:02:18.162440+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.statement",
@@ -585,12 +655,12 @@
           "other_out": 2
         }
       },
-      "prev_hash": "4095bb849bd5d43ea4d8bab4e0ab1d41ae373717e1784cb556d0146a6ff1915d",
-      "entry_hash": "4fc966a34c106f9a3ed07ebb8185a0cdc9398a162a8daf9cdd6b2d666c47ad9f"
+      "prev_hash": "ea1331b4bbc6a21e4d743ec63a1c433e16918171e8556557ee07333f0423b518",
+      "entry_hash": "fe3a5fb34c0aa232ea6a76984dbda8f9c497aeb9e8ce25c78eb576ee2ce1adbc"
     },
     {
       "id": 34,
-      "ts": "2026-12-28T19:08:14.507494+00:00",
+      "ts": "2026-12-30T10:02:18.190172+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.invoices",
@@ -601,12 +671,12 @@
         "added": 3,
         "duplicates_skipped": []
       },
-      "prev_hash": "4fc966a34c106f9a3ed07ebb8185a0cdc9398a162a8daf9cdd6b2d666c47ad9f",
-      "entry_hash": "05ca678ef356905245eadcecddb21c9b5389c8e947a8612e2145c120255a96f6"
+      "prev_hash": "fe3a5fb34c0aa232ea6a76984dbda8f9c497aeb9e8ce25c78eb576ee2ce1adbc",
+      "entry_hash": "b0f4a38b59cbddb011fcfa289774c6b5554eff1e982b7dff825a2610ce366cbb"
     },
     {
       "id": 35,
-      "ts": "2026-12-28T19:08:14.531230+00:00",
+      "ts": "2026-12-30T10:02:18.216468+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.invoices",
@@ -617,12 +687,12 @@
         "added": 3,
         "duplicates_skipped": []
       },
-      "prev_hash": "05ca678ef356905245eadcecddb21c9b5389c8e947a8612e2145c120255a96f6",
-      "entry_hash": "e6dafde0f00e2741a407bb4165bfaa1ba79c9499d42239dddac34c5fd8eafd6a"
+      "prev_hash": "b0f4a38b59cbddb011fcfa289774c6b5554eff1e982b7dff825a2610ce366cbb",
+      "entry_hash": "b2b0b317689972fd5801bdcb7f28aa8f4c0f669310ff1803427e379b83df3bd2"
     },
     {
       "id": 36,
-      "ts": "2026-12-28T19:08:14.583844+00:00",
+      "ts": "2026-12-30T10:02:18.265445+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.statement",
@@ -635,12 +705,12 @@
           "ipn_inflow": 3
         }
       },
-      "prev_hash": "e6dafde0f00e2741a407bb4165bfaa1ba79c9499d42239dddac34c5fd8eafd6a",
-      "entry_hash": "c600e0a9753b86b32058e537d220ffb5a111248358e6f1446df8470c26363c3c"
+      "prev_hash": "b2b0b317689972fd5801bdcb7f28aa8f4c0f669310ff1803427e379b83df3bd2",
+      "entry_hash": "0dc879d826e35b1bdb910c98955238cd2843c488a39cfd972b6874b55751df25"
     },
     {
       "id": 37,
-      "ts": "2026-12-28T19:08:14.642188+00:00",
+      "ts": "2026-12-30T10:02:18.313486+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.statement",
@@ -654,12 +724,12 @@
           "other_out": 1
         }
       },
-      "prev_hash": "c600e0a9753b86b32058e537d220ffb5a111248358e6f1446df8470c26363c3c",
-      "entry_hash": "fc1d693cdd6ce4ef58d73ea4b1fe198f3ecec6562035f62694c940e643935d9c"
+      "prev_hash": "0dc879d826e35b1bdb910c98955238cd2843c488a39cfd972b6874b55751df25",
+      "entry_hash": "c5207e9be68ab68d62ed983ea31787454948a67ad86ab09ed5d115bf806037d7"
     },
     {
       "id": 38,
-      "ts": "2026-12-28T19:08:14.704056+00:00",
+      "ts": "2026-12-30T10:02:18.369307+00:00",
       "actor": "user:1:owner@alnour.example",
       "role": "sme_owner",
       "action": "ingest.invoice_rejected",
@@ -668,89 +738,89 @@
         "file": "evil.xml",
         "error": "XML with DTD or entity declarations is not accepted"
       },
-      "prev_hash": "fc1d693cdd6ce4ef58d73ea4b1fe198f3ecec6562035f62694c940e643935d9c",
-      "entry_hash": "a55fe443eb211007328fc46e7f43dd0aba912e757ecffba2ef223559f037a383"
+      "prev_hash": "c5207e9be68ab68d62ed983ea31787454948a67ad86ab09ed5d115bf806037d7",
+      "entry_hash": "7e650ad002c2b81038e1104fbeee6554d0af920587ed26ee6f1203f0af55bbd9"
     },
     {
       "id": 39,
-      "ts": "2026-12-28T19:08:15.202006+00:00",
+      "ts": "2026-12-30T10:02:18.853949+00:00",
       "actor": "owner@delta.example",
       "role": "anonymous",
       "action": "auth.login_failed",
       "business_id": null,
       "details": {},
-      "prev_hash": "a55fe443eb211007328fc46e7f43dd0aba912e757ecffba2ef223559f037a383",
-      "entry_hash": "2f1ac8e33f523f940ec7f007e42bcea536b8ce758c0f691b40e7f9e8b14316d3"
+      "prev_hash": "7e650ad002c2b81038e1104fbeee6554d0af920587ed26ee6f1203f0af55bbd9",
+      "entry_hash": "07ef96ccde267b5f385e58f67a8ee31f27bada0a10e85742c6f820e62b1d9722"
     },
     {
       "id": 40,
-      "ts": "2026-12-28T19:08:15.662069+00:00",
+      "ts": "2026-12-30T10:02:19.264006+00:00",
       "actor": "owner@delta.example",
       "role": "anonymous",
       "action": "auth.login_failed",
       "business_id": null,
       "details": {},
-      "prev_hash": "2f1ac8e33f523f940ec7f007e42bcea536b8ce758c0f691b40e7f9e8b14316d3",
-      "entry_hash": "134ddb2a4f60057aaf9b4b42dd759a6839e4ff0891bd50a12c90b6ef1563490f"
+      "prev_hash": "07ef96ccde267b5f385e58f67a8ee31f27bada0a10e85742c6f820e62b1d9722",
+      "entry_hash": "9db9e569d5662347527524a3f2b2434068d6bd0a9a63675c6774e301031539cd"
     },
     {
       "id": 41,
-      "ts": "2026-12-28T19:08:16.093529+00:00",
+      "ts": "2026-12-30T10:02:19.672714+00:00",
       "actor": "owner@delta.example",
       "role": "anonymous",
       "action": "auth.login_failed",
       "business_id": null,
       "details": {},
-      "prev_hash": "134ddb2a4f60057aaf9b4b42dd759a6839e4ff0891bd50a12c90b6ef1563490f",
-      "entry_hash": "530643525405283b3fb1a54de65f4b10fe7d35bbcc514afcf643c85246e623ea"
+      "prev_hash": "9db9e569d5662347527524a3f2b2434068d6bd0a9a63675c6774e301031539cd",
+      "entry_hash": "20590b7ba4943ab377381906d7befb5fb6b2ead564b7268b35f8e849747d2817"
     },
     {
       "id": 42,
-      "ts": "2026-12-28T19:08:16.516703+00:00",
+      "ts": "2026-12-30T10:02:20.075204+00:00",
       "actor": "owner@delta.example",
       "role": "anonymous",
       "action": "auth.login_failed",
       "business_id": null,
       "details": {},
-      "prev_hash": "530643525405283b3fb1a54de65f4b10fe7d35bbcc514afcf643c85246e623ea",
-      "entry_hash": "90e57e1a91763e2b59eb2ecadeb365539f479cde30c88ce315193de606b09097"
+      "prev_hash": "20590b7ba4943ab377381906d7befb5fb6b2ead564b7268b35f8e849747d2817",
+      "entry_hash": "4f35dfbab3c9591908f074d4725ffbed86ce5453e1865026be85dad00fd0449b"
     },
     {
       "id": 43,
-      "ts": "2026-12-28T19:08:16.958117+00:00",
+      "ts": "2026-12-30T10:02:20.481028+00:00",
       "actor": "owner@delta.example",
       "role": "anonymous",
       "action": "auth.login_failed",
       "business_id": null,
       "details": {},
-      "prev_hash": "90e57e1a91763e2b59eb2ecadeb365539f479cde30c88ce315193de606b09097",
-      "entry_hash": "9d625c9848576f2e3093b34e9fb10571e57bed0722349a05f6e80c7b45ae5824"
+      "prev_hash": "4f35dfbab3c9591908f074d4725ffbed86ce5453e1865026be85dad00fd0449b",
+      "entry_hash": "94fee85d0bb95a5097bdc0cb544ddaff289fb18efe08b10415b7beb590464769"
     },
     {
       "id": 44,
-      "ts": "2026-12-28T19:08:16.973244+00:00",
+      "ts": "2026-12-30T10:02:20.494008+00:00",
       "actor": "owner@delta.example",
       "role": "anonymous",
       "action": "auth.login_blocked_locked",
       "business_id": null,
       "details": {},
-      "prev_hash": "9d625c9848576f2e3093b34e9fb10571e57bed0722349a05f6e80c7b45ae5824",
-      "entry_hash": "56e113ed4751790d59f1bfcfcaa06e70f066a1868cd02e3ce8be5f5464489671"
+      "prev_hash": "94fee85d0bb95a5097bdc0cb544ddaff289fb18efe08b10415b7beb590464769",
+      "entry_hash": "877b26820572349767eaef9e132976aed44ecb38fb995b90632a8644436ce62b"
     },
     {
       "id": 45,
-      "ts": "2026-12-28T19:08:16.986987+00:00",
+      "ts": "2026-12-30T10:02:20.506232+00:00",
       "actor": "owner@delta.example",
       "role": "anonymous",
       "action": "auth.login_blocked_locked",
       "business_id": null,
       "details": {},
-      "prev_hash": "56e113ed4751790d59f1bfcfcaa06e70f066a1868cd02e3ce8be5f5464489671",
-      "entry_hash": "b9ebc01c60d2e02dcede80805ba116261590495e56bf2509b86f40889a82311f"
+      "prev_hash": "877b26820572349767eaef9e132976aed44ecb38fb995b90632a8644436ce62b",
+      "entry_hash": "db293b136118ab948305a7d417e585bdd15594951d95dddbaee885711a2cff6c"
     },
     {
       "id": 46,
-      "ts": "2026-12-28T19:08:17.007523+00:00",
+      "ts": "2026-12-30T10:02:20.520672+00:00",
       "actor": "user:4:auditor@bank.example",
       "role": "auditor",
       "action": "audit.chain_verified",
@@ -758,10 +828,10 @@
       "details": {
         "valid": true,
         "entries_checked": 45,
-        "head_hash": "b9ebc01c60d2e02dcede80805ba116261590495e56bf2509b86f40889a82311f"
+        "head_hash": "db293b136118ab948305a7d417e585bdd15594951d95dddbaee885711a2cff6c"
       },
-      "prev_hash": "b9ebc01c60d2e02dcede80805ba116261590495e56bf2509b86f40889a82311f",
-      "entry_hash": "4d9f22d996fd33ff8912df830d5ccd6fca69a24cda7f4b93731c006c70667f44"
+      "prev_hash": "db293b136118ab948305a7d417e585bdd15594951d95dddbaee885711a2cff6c",
+      "entry_hash": "53d3dd83f25bacce514010d4955752293fb75f43ae45dba9e4220aee5914ea6f"
     }
   ]
 }

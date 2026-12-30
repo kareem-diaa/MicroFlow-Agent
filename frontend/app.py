@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from datetime import date
 
 import altair as alt
 import pandas as pd
@@ -120,7 +121,8 @@ perms = set(me["permissions"])
 P = {"business_id": BID}
 st.header(biz_name)
 
-PLANNED, BASELINE = "#257de0", "#ec4647"
+PLANNED, BASELINE, FALLBACK = "#257de0", "#ec4647", "#0f8a5f"
+CASES = {"As we expect": "expected", "Better than we expect": "optimistic", "Nobody agrees": "pessimistic"}
 FACTORS = {
     "inflow_stability": "Steady income", "net_cash_margin": "Cash margin", "obligation_consistency": "Bills paid on time",
     "digital_footprint": "Digital payments", "receivables_quality": "Customers pay on time", "buyer_concentration": "Many customers",
@@ -153,22 +155,51 @@ def lever_text(a: dict) -> str:
     return f"{egp(a['amount'])} for {a['months']} months at {a['yearly_rate']:.0%} a year, with {a['provider']}"
 
 
-def cash_chart(plan: dict, after: dict, after_name: str):
-    """Expected balance before and after, with the 80% range of the plan."""
+def day(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def case_text(b: dict) -> str:
+    """The assumptions of one case in plain words."""
+    if not b["suppliers_accept"] and not b["reminder_removes"]:
+        return "Reminders change nothing, no customer takes a discount, and suppliers refuse to wait."
+    return (f"A reminder removes {b['reminder_removes']:.0%} of the predicted delay, {b['discount_accepted_by']:.0%} of customers take an early-payment discount, "
+            "and suppliers agree to wait.")
+
+
+def fallback_text(f: dict) -> str:
+    if not f["found"]:
+        return "We found no safe fallback with the test lenders. Talk to your advisor before you start this plan."
+    first = f"sell invoice {', '.join(f['also_sell'])} this week for {egp(f['also_sell_amount'])}. Then " if f["also_sell"] else ""
+    return (f"{first}decide by **{day(f['decide_by'])}** on a loan of **{egp(f['loan'])}**, so the money arrives by {day(f['money_by'])}. "
+            f"Total cost: **{egp(f['total_cost'])}**. Chance of running out of cash: **{pct(f['shortfall_risk'])}**.")
+
+
+def cash_chart(plan: dict, after: dict, after_name: str, fallback: list[float] | None = None):
+    """Expected balance before and after, with the 80% range of the plan. The fallback line is dashed."""
     before = plan["before"]
     lines = pd.DataFrame(
         [{"week": w, "balance": v, "case": "Do nothing"} for w, v in zip(plan["weeks"], before["expected_path"])]
         + [{"week": w, "balance": v, "case": after_name} for w, v in zip(plan["weeks"], after["expected_path"])]
     )
+    names, colors, name = ["Do nothing", after_name], [BASELINE, PLANNED], "Rescue plan, then the fallback"
+    if fallback:
+        names, colors = [*names, name], [*colors, FALLBACK]
     band = pd.DataFrame({"week": plan["weeks"], "low": after["p10"], "high": after["p90"]})
     area = alt.Chart(band).mark_area(opacity=0.15, color=PLANNED).encode(x=alt.X("week:T", title=None), y=alt.Y("low:Q", title="Closing balance (EGP)"), y2="high:Q")
-    line = alt.Chart(lines).mark_line(strokeWidth=2.5, point=alt.OverlayMarkDef(size=45)).encode(
-        x="week:T", y="balance:Q",
-        color=alt.Color("case:N", title=None, scale=alt.Scale(domain=["Do nothing", after_name], range=[BASELINE, PLANNED]), legend=alt.Legend(orient="top")),
-        tooltip=[alt.Tooltip("week:T"), "case", alt.Tooltip("balance:Q", format=",.0f")],
-    )
+
+    def draw(data: pd.DataFrame, dash: list[int]):
+        return alt.Chart(data).mark_line(strokeWidth=2.5, strokeDash=dash, point=alt.OverlayMarkDef(size=45)).encode(
+            x="week:T", y="balance:Q",
+            color=alt.Color("case:N", title=None, scale=alt.Scale(domain=names, range=colors), legend=alt.Legend(orient="top", labelLimit=260)),
+            tooltip=[alt.Tooltip("week:T"), "case", alt.Tooltip("balance:Q", format=",.0f")],
+        )
     zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="gray", strokeDash=[4, 4]).encode(y="y:Q")
-    return (area + zero + line).properties(height=340)
+    chart = area + zero + draw(lines, [1, 0])
+    if fallback:
+        chart = chart + draw(pd.DataFrame([{"week": w, "balance": v, "case": name} for w, v in zip(plan["weeks"], fallback)]), [6, 4])
+    return chart.properties(height=340)
 
 
 tabs = st.tabs(["1 · Connect data", "2 · Cash forecast", "3 · Rescue plan", "4 · Agent and approvals", "5 · Readiness score", "6 · Security", "7 · Huawei Cloud"])
@@ -284,7 +315,11 @@ with tabs[2]:
         elif not rp["needed"]:
             st.success("Cash stays positive for the next 13 weeks. No borrowing is needed.")
         else:
-            plan, before = rp["plan"], rp["before"]
+            before, fallback = rp["before"], rp["fallback"]
+            by_case = {c["case"]: c for c in rp["cases"]}
+            choice = CASES[st.radio("How will customers and suppliers respond?", list(CASES), horizontal=True)]
+            plan = next(o for o in by_case[choice]["options"] if o["name"] == "Rescue plan")
+            st.caption(case_text(by_case[choice]["behaviour"]) + " This is our assumption, not a measurement.")
             c = st.columns(4)
             kpi(c[0], "Cost of the plan", egp(plan["total_cost"]))
             kpi(c[1], "Money borrowed", egp(plan["borrowed"]))
@@ -292,23 +327,26 @@ with tabs[2]:
             kpi(c[3], "Lowest balance", f"{egp(before['lowest_balance'])} → {egp(plan['lowest_balance'])}")
             if not rp["meets_target"]:
                 st.warning("This is the best plan found, but it does not reach the safety target. Talk to an advisor.")
-            st.altair_chart(cash_chart(rp, plan, "Rescue plan"), width="stretch")
-            st.caption(f"Shaded: 80% of {rp['simulations']:,} simulations of when customers pay. {rp['plans_tried']:,} plans were compared; the cheapest safe one is shown.")
+            if fallback["needed"]:
+                # Shown for every case: the owner must know the way out before he starts, not after.
+                (st.warning if choice == "pessimistic" else st.info)("**If nobody agrees:** " + fallback_text(fallback))
+            st.altair_chart(cash_chart(rp, plan, "Rescue plan", fallback.get("expected_path") if choice == "pessimistic" else None), width="stretch")
+            st.caption(f"Shaded: 80% of {rp['simulations']:,} simulations of when customers pay. {rp['plans_tried']:,} plans were compared; the cheapest safe one is shown. "
+                       f"Calculated on data up to {day(rp['as_of'])}.")
             st.markdown("#### The steps")
             for n, a in enumerate(rp["actions"], start=1):
                 icon, title = LEVERS[a["type"]]
                 st.markdown(f"{n}. {icon} **{title}**: {lever_text(a)}. Cost: **{egp(a['cost'])}**")
-            left, right = st.columns(2)
-            with left:
-                st.markdown("#### Compared with other ways")
-                st.dataframe(pd.DataFrame([{"Option": a["name"], "Cost": egp(a["total_cost"]), "Borrowed": egp(a["borrowed"]), "Risk": pct(a["shortfall_risk"]),
-                                            "Safe enough": "Yes" if a["meets_target"] else "No"} for a in rp["alternatives"]]), hide_index=True, width="stretch")
-            with right:
-                st.markdown("#### If people say no")
-                st.dataframe(pd.DataFrame([{"Case": s["case"], "Lowest balance": egp(s["lowest_balance"]), "Risk": pct(s["shortfall_risk"])} for s in rp["sensitivity"]]),
-                             hide_index=True, width="stretch")
-                if rp.get("plan_b"):
-                    st.caption(f"Plan B if suppliers refuse: {egp(rp['plan_b']['total_cost'])}, risk {pct(rp['plan_b']['shortfall_risk'])}.")
+            st.markdown("#### Compared with other ways")
+            risks = {case: {o["name"]: o["shortfall_risk"] for o in result["options"]} for case, result in by_case.items()}
+            table = [{"Option": a["name"], "Cost": egp(a["total_cost"]), "Borrowed": egp(a["borrowed"]),
+                      **{f"Risk: {label.lower()}": pct(risks[case][a["name"]]) for label, case in CASES.items()}} for a in rp["alternatives"]]
+            if fallback.get("found"):
+                table.append({"Option": "Rescue plan, then the fallback", "Cost": egp(fallback["total_cost"]), "Borrowed": egp(fallback["borrowed"]),
+                              "Risk: as we expect": "-", "Risk: better than we expect": "-", "Risk: nobody agrees": pct(fallback["shortfall_risk"])})
+            st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
+            st.caption(f"Risk is the chance of running out of cash within {len(rp['weeks'])} weeks. Our limit is {pct(rp['risk_target'])}. "
+                       "Selling invoices or taking a loan does not depend on customers or suppliers saying yes, so that risk stays the same.")
             st.markdown("#### Try your own idea")
             w = st.columns(4)
             body = {
@@ -324,9 +362,15 @@ with tabs[2]:
                 st.warning(err)
             else:
                 t = trial["after"]
-                st.info(f"Cost {egp(t['total_cost'])} · lowest balance {egp(t['lowest_balance'])} · chance of running out {pct(t['shortfall_risk'])}")
+                st.info(f"If people respond as we expect: cost {egp(t['total_cost'])} · lowest balance {egp(t['lowest_balance'])} · chance of running out {pct(t['shortfall_risk'])}")
             with st.expander("What this plan assumes"):
                 st.markdown("\n".join(f"- {a}" for a in rp["assumptions"]))
+                if rp["sensitivity"]:
+                    st.markdown("**If only some people say no**")
+                    st.dataframe(pd.DataFrame([{"Case": s["case"], "Lowest balance": egp(s["lowest_balance"]), "Risk": pct(s["shortfall_risk"])}
+                                               for s in rp["sensitivity"]]), hide_index=True, width="stretch")
+                if rp.get("plan_b"):
+                    st.caption(f"Plan B if only the suppliers refuse: {egp(rp['plan_b']['total_cost'])}, risk {pct(rp['plan_b']['shortfall_risk'])}.")
 
 # ---------------------------------------------------------------------------
 # 4. Agent and approvals

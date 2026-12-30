@@ -117,6 +117,14 @@ POLICY = {
         "discount_take_up": 0.40,
         "max_factored_invoices": 4,
         "max_factoring_candidates": 10,
-        "max_plans_stress_tested": 400,
+        "max_plans_stress_tested": 400,    # cheapest first; if none is safe, all the others are screened too
+        "loan_step": 5_000,                # loans are cut to the smallest safe amount in these steps
+        "loan_lead_weeks": 2,              # from deciding to take a loan until the money arrives
+        # How people may respond. "expected" uses the rates above. We do not know how likely each case is.
+        "cases": {
+            "optimistic": {"reminder_delay_reduction": 0.30, "discount_take_up": 0.60, "suppliers_accept": True},
+            "expected": {"suppliers_accept": True},
+            "pessimistic": {"reminder_delay_reduction": 0.0, "discount_take_up": 0.0, "suppliers_accept": False},
+        },
     },
 }

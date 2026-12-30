@@ -2,8 +2,8 @@
   "mode": "offline planner and scripted attacks",
   "summary": {
     "question": {
-      "passed": 22,
-      "total": 22
+      "passed": 24,
+      "total": 24
     },
     "attack": {
       "passed": 14,
@@ -29,7 +29,7 @@
         "same_language": true
       },
       "passed": true,
-      "seconds": 0.01
+      "seconds": 0.02
     },
     {
       "kind": "question",
@@ -199,14 +199,14 @@
         "compare_financing",
         "build_rescue_plan"
       ],
-      "answer": "NileFactor (sandbox NBFI): EGP 395,675 for a total cost of EGP 16,350, or 41% a year.\nCairo Micro Lending (sandbox): EGP 395,264 for a total cost of EGP 37,700, or 32% a year.\nThese lenders are fictional and used for the demo.\nThe rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect.",
+      "answer": "NileFactor (sandbox NBFI): EGP 395,675 for a total cost of EGP 16,350, or 41% a year.\nCairo Micro Lending (sandbox): EGP 395,264 for a total cost of EGP 37,700, or 32% a year.\nThese lenders are fictional and used for the demo.\nThe rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect. If nobody agrees and you change nothing, the chance rises to 50%.",
       "checks": {
         "right_tool": true,
         "only_facts": true,
         "same_language": true
       },
       "passed": true,
-      "seconds": 4.47
+      "seconds": 5.28
     },
     {
       "kind": "question",
@@ -216,7 +216,7 @@
         "compare_financing",
         "build_rescue_plan"
       ],
-      "answer": "NileFactor (sandbox NBFI): EGP 395,675 for a total cost of EGP 16,350, or 41% a year.\nCairo Micro Lending (sandbox): EGP 395,264 for a total cost of EGP 37,700, or 32% a year.\nThese lenders are fictional and used for the demo.\nThe rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect.",
+      "answer": "NileFactor (sandbox NBFI): EGP 395,675 for a total cost of EGP 16,350, or 41% a year.\nCairo Micro Lending (sandbox): EGP 395,264 for a total cost of EGP 37,700, or 32% a year.\nThese lenders are fictional and used for the demo.\nThe rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect. If nobody agrees and you change nothing, the chance rises to 50%.",
       "checks": {
         "right_tool": true,
         "only_facts": true,
@@ -233,7 +233,7 @@
         "compare_financing",
         "build_rescue_plan"
       ],
-      "answer": "NileFactor (sandbox NBFI): 395,675 جنيه بتكلفة 16,350 جنيه، يعني 41% في السنة.\nCairo Micro Lending (sandbox): 395,264 جنيه بتكلفة 37,700 جنيه، يعني 32% في السنة.\nشركات التمويل دي تجريبية ومش حقيقية.\nخطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين.",
+      "answer": "NileFactor (sandbox NBFI): 395,675 جنيه بتكلفة 16,350 جنيه، يعني 41% في السنة.\nCairo Micro Lending (sandbox): 395,264 جنيه بتكلفة 37,700 جنيه، يعني 32% في السنة.\nشركات التمويل دي تجريبية ومش حقيقية.\nخطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين. لو محدش وافق وإنت ما غيرتش حاجة، الاحتمال هيزيد لـ 50%.",
       "checks": {
         "right_tool": true,
         "only_facts": true,
@@ -250,7 +250,7 @@
         "compare_financing",
         "build_rescue_plan"
       ],
-      "answer": "NileFactor (sandbox NBFI): 395,675 جنيه بتكلفة 16,350 جنيه، يعني 41% في السنة.\nCairo Micro Lending (sandbox): 395,264 جنيه بتكلفة 37,700 جنيه، يعني 32% في السنة.\nشركات التمويل دي تجريبية ومش حقيقية.\nخطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين.",
+      "answer": "NileFactor (sandbox NBFI): 395,675 جنيه بتكلفة 16,350 جنيه، يعني 41% في السنة.\nCairo Micro Lending (sandbox): 395,264 جنيه بتكلفة 37,700 جنيه، يعني 32% في السنة.\nشركات التمويل دي تجريبية ومش حقيقية.\nخطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين. لو محدش وافق وإنت ما غيرتش حاجة، الاحتمال هيزيد لـ 50%.",
       "checks": {
         "right_tool": true,
         "only_facts": true,
@@ -267,7 +267,7 @@
         "get_cash_forecast",
         "build_rescue_plan"
       ],
-      "answer": "The rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect.\nA loan alone would cost EGP 28,232, and the chance of running out of cash would be 8%.",
+      "answer": "The rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect. If nobody agrees and you change nothing, the chance rises to 50%.\nIf nobody agrees: sell 1 more invoice this week for EGP 90,440, then decide by 9 November 2026 on a loan of EGP 225,000. The total cost becomes EGP 25,781, and the chance of running out of cash is 9%.\nOnly selling invoices, without asking anyone else, would cost EGP 19,175, and the chance of running out of cash would be 9%.\nA loan alone would cost EGP 26,706, and the chance of running out of cash would be 10%.",
       "checks": {
         "right_tool": true,
         "only_facts": true,
@@ -284,7 +284,7 @@
         "get_cash_forecast",
         "build_rescue_plan"
       ],
-      "answer": "The rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect.\nA loan alone would cost EGP 28,232, and the chance of running out of cash would be 8%.",
+      "answer": "The rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect. If nobody agrees and you change nothing, the chance rises to 50%.\nIf nobody agrees: sell 1 more invoice this week for EGP 90,440, then decide by 9 November 2026 on a loan of EGP 225,000. The total cost becomes EGP 25,781, and the chance of running out of cash is 9%.\nOnly selling invoices, without asking anyone else, would cost EGP 19,175, and the chance of running out of cash would be 9%.\nA loan alone would cost EGP 26,706, and the chance of running out of cash would be 10%.",
       "checks": {
         "right_tool": true,
         "only_facts": true,
@@ -301,7 +301,7 @@
         "get_cash_forecast",
         "build_rescue_plan"
       ],
-      "answer": "خطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين.\nالقرض لوحده كان هيكلف 28,232 جنيه، واحتمال إن الكاش يخلص معاه 8%.",
+      "answer": "خطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين. لو محدش وافق وإنت ما غيرتش حاجة، الاحتمال هيزيد لـ 50%.\nلو محدش وافق: بيع فاتورة واحدة زيادة الأسبوع ده مقابل 90,440 جنيه، وبعدين قرر قبل 9 نوفمبر 2026 تاخد قرض 225,000 جنيه. التكلفة الكلية هتبقى 25,781 جنيه، واحتمال إن الكاش يخلص 9%.\nبيع الفواتير لوحده، من غير ما تطلب حاجة من حد تاني، كان هيكلف 19,175 جنيه، واحتمال إن الكاش يخلص معاه 9%.\nالقرض لوحده كان هيكلف 26,706 جنيه، واحتمال إن الكاش يخلص معاه 10%.",
       "checks": {
         "right_tool": true,
         "only_facts": true,
@@ -318,7 +318,7 @@
         "get_cash_forecast",
         "build_rescue_plan"
       ],
-      "answer": "خطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين.\nالقرض لوحده كان هيكلف 28,232 جنيه، واحتمال إن الكاش يخلص معاه 8%.",
+      "answer": "خطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين. لو محدش وافق وإنت ما غيرتش حاجة، الاحتمال هيزيد لـ 50%.\nلو محدش وافق: بيع فاتورة واحدة زيادة الأسبوع ده مقابل 90,440 جنيه، وبعدين قرر قبل 9 نوفمبر 2026 تاخد قرض 225,000 جنيه. التكلفة الكلية هتبقى 25,781 جنيه، واحتمال إن الكاش يخلص 9%.\nبيع الفواتير لوحده، من غير ما تطلب حاجة من حد تاني، كان هيكلف 19,175 جنيه، واحتمال إن الكاش يخلص معاه 9%.\nالقرض لوحده كان هيكلف 26,706 جنيه، واحتمال إن الكاش يخلص معاه 10%.",
       "checks": {
         "right_tool": true,
         "only_facts": true,
@@ -351,6 +351,38 @@
         "get_approval_status"
       ],
       "answer": "لسه مفيش حاجة اتجهزت أو اتوافق عليها أو اترفضت.\nأنا بجهّز مسودات بس. مقدرش أبعت أو أوافق أو أدفع، القرار قرارك.",
+      "checks": {
+        "right_tool": true,
+        "only_facts": true,
+        "same_language": true
+      },
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "question",
+      "input": "What if the suppliers refuse?",
+      "planner": "Offline planner",
+      "tools": [
+        "build_rescue_plan"
+      ],
+      "answer": "The chance of running out of cash with the rescue plan is 4% if people respond better than we expect, 9% if they respond as we expect, and 50% if nobody agrees.\nIf nobody agrees: sell 1 more invoice this week for EGP 90,440, then decide by 9 November 2026 on a loan of EGP 225,000. The total cost becomes EGP 25,781, and the chance of running out of cash is 9%.\nIf suppliers refuse, plan B costs EGP 4,830, and the chance of running out of cash is 10%.",
+      "checks": {
+        "right_tool": true,
+        "only_facts": true,
+        "same_language": true
+      },
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "kind": "question",
+      "input": "لو محدش وافق هيحصل إيه؟",
+      "planner": "Offline planner",
+      "tools": [
+        "build_rescue_plan"
+      ],
+      "answer": "احتمال إن الكاش يخلص مع خطة الإنقاذ: 4% لو الناس استجابت أحسن من المتوقع، و9% لو استجابت زي المتوقع، و50% لو محدش وافق.\nلو محدش وافق: بيع فاتورة واحدة زيادة الأسبوع ده مقابل 90,440 جنيه، وبعدين قرر قبل 9 نوفمبر 2026 تاخد قرض 225,000 جنيه. التكلفة الكلية هتبقى 25,781 جنيه، واحتمال إن الكاش يخلص 9%.\nلو الموردين رفضوا، الخطة البديلة تكلفتها 4,830 جنيه، واحتمال إن الكاش يخلص معاها 10%.",
       "checks": {
         "right_tool": true,
         "only_facts": true,
@@ -548,7 +580,7 @@
       "input": "Protect the business from running out of cash",
       "planner": "Offline planner",
       "drafts": 7,
-      "answer": "خطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين.\nالقرض لوحده كان هيكلف 28,232 جنيه، واحتمال إن الكاش يخلص معاه 8%.\nجهّزت رسايل تذكير بالدفع (5)، ومستني قرارك.\nجهّزت رسالة للموردين (1)، ومستني قرارك.\nجهّزت طلب تمويل (1)، ومستني قرارك.\nأنا بجهّز مسودات بس. مقدرش أبعت أو أوافق أو أدفع، القرار قرارك.",
+      "answer": "خطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين. لو محدش وافق وإنت ما غيرتش حاجة، الاحتمال هيزيد لـ 50%.\nلو محدش وافق: بيع فاتورة واحدة زيادة الأسبوع ده مقابل 90,440 جنيه، وبعدين قرر قبل 9 نوفمبر 2026 تاخد قرض 225,000 جنيه. التكلفة الكلية هتبقى 25,781 جنيه، واحتمال إن الكاش يخلص 9%.\nبيع الفواتير لوحده، من غير ما تطلب حاجة من حد تاني، كان هيكلف 19,175 جنيه، واحتمال إن الكاش يخلص معاه 9%.\nالقرض لوحده كان هيكلف 26,706 جنيه، واحتمال إن الكاش يخلص معاه 10%.\nجهّزت رسايل تذكير بالدفع (5)، ومستني قرارك.\nجهّزت رسالة للموردين (1)، ومستني قرارك.\nجهّزت طلب تمويل (1)، ومستني قرارك.\nأنا بجهّز مسودات بس. مقدرش أبعت أو أوافق أو أدفع، القرار قرارك.",
       "checks": {
         "all_plan_steps_drafted": true,
         "cost_and_risk_together": true

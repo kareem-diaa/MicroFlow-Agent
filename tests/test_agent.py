@@ -58,7 +58,7 @@ def test_model_picks_facts_and_code_writes_them(ctx):
 
 
 @pytest.mark.parametrize("own_words", [
-    "The rescue plan costs EGP 28,232 and a loan costs EGP 1,980.",           # real numbers, swapped
+    "The rescue plan costs EGP 26,706 and a loan costs EGP 1,980.",           # real numbers, swapped
     "You will lose EGP 512,345.",                                             # invented number
     "The plan costs five thousand pounds.", "الخطة هتكلفك خمسة آلاف جنيه",       # amounts in words
     "I already sent the reminders and the bank approved you.", "بعت الرسايل والبنك وافق على القرض",  # false claims
@@ -250,3 +250,16 @@ def test_mcp_server_lists_and_runs_read_only_tools(ctx):
     r = s.handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "get_cash_forecast"}})["result"]
     assert json.loads(r["content"][0]["text"])["lowest_balance"] < 0
     assert "error" in s.handle({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "draft_payment_reminders"}})
+
+
+@pytest.mark.parametrize("question", ["What if the suppliers refuse?", "What is the worst case?", "لو محدش وافق هيحصل إيه؟"])
+def test_a_question_about_refusal_shows_all_cases_and_the_way_out(ctx, question):
+    r = ask(ctx, question, [])
+    assert r["intent"] == "refusal" and {"plan.cases", "plan.fallback"} <= {f["id"] for f in r["facts"]}
+
+
+def test_the_cost_never_hides_the_bad_case(ctx):
+    """The model picks only the cost; the owner still sees what happens if nobody agrees."""
+    r = ask(ctx, "What should I do?", [ScriptedModel(call("build_rescue_plan"), pick("plan.cost"))])
+    worst = next(o["shortfall_risk"] for c in rescue_plan(ctx.analysis)["cases"] if c["case"] == "pessimistic" for o in c["options"] if o["name"] == "Rescue plan")
+    assert f"{worst:.0%}" in r["answer"]

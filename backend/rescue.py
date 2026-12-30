@@ -13,6 +13,9 @@ then stress-tested with a Monte Carlo simulation of *when customers really pay*,
 errors of the delay model. A plan is recommended only if the chance of running out of cash stays
 under the target in config.POLICY["rescue"].
 
+Three of the levers need other people to agree. So every option is also calculated for three cases (optimistic,
+expected, pessimistic), and the owner gets a fallback with a date: until when can he wait for answers and still be safe?
+
 Nothing here calls a language model: these are the numbers the agent is allowed to quote.
 """
 from __future__ import annotations
@@ -80,8 +83,8 @@ class RescueModel:
     """Pre-computes the cash effect of every lever, so thousands of plans can be compared quickly."""
 
     def __init__(self, forecast: dict, open_invoices: list[dict], as_of: date, score: float,
-                 uncertainty: dict, offers: list[dict], loan_cap: float, seed: int = 2026):
-        cfg = POLICY["rescue"]
+                 uncertainty: dict, offers: list[dict], loan_cap: float, seed: int = 2026, case: str = "expected"):
+        cfg = {**POLICY["rescue"], **POLICY["rescue"]["cases"][case]}
         self.cfg, self.as_of, self.invoices = cfg, as_of, open_invoices
         rows = forecast["scenarios"]["base"]
         self.weeks = len(rows)
@@ -163,7 +166,8 @@ class RescueModel:
 
     # -- levers that do not touch invoices --------------------------------------------
     def _supplier_effect(self, share: float) -> np.ndarray:
-        """Pay `share` of every supplier bill `supplier_extension_weeks` later."""
+        """Pay `share` of every supplier bill `supplier_extension_weeks` later, if the suppliers accept."""
+        share = share if self.cfg["suppliers_accept"] else 0.0
         k = self.cfg["supplier_extension_weeks"]
         v = np.zeros(self.weeks)
         for w in range(self.weeks):
@@ -171,14 +175,15 @@ class RescueModel:
             _add(v, w + k, -share * self.supplier_weekly)
         return v
 
-    def _loan_effect(self, amount: float) -> tuple[np.ndarray, float, float]:
+    def _loan_effect(self, amount: float, start: int = 0) -> tuple[np.ndarray, float, float]:
+        """Cash effect, total interest and monthly payment of a loan that arrives in week `start`."""
         v = np.zeros(self.weeks)
         if amount <= 0:
             return v, 0.0, 0.0
         payment, interest = loan_schedule(amount, self.loan_offer["annual_rate"], self.loan_offer["tenor_months"])
-        v[0] += amount
+        v[start] += amount
         for m in range(1, self.loan_offer["tenor_months"] + 1):
-            _add(v, round(m * 30.4) // 7, -payment)
+            _add(v, start + round(m * 30.4) // 7, -payment)
         return v, interest, payment
 
     # -- evaluation -----------------------------------------------------------------
@@ -215,12 +220,35 @@ class RescueModel:
     def risk(self, plan: dict) -> float:
         return float((self.sampled_paths(plan).min(axis=1) < 0).mean())
 
+    def is_safe(self, plan: dict) -> bool:
+        return bool(self.expected_path(plan).min() >= self.cushion and self.risk(plan) <= self.cfg["max_shortfall_risk"])
+
+    def _quick_risk(self, plan: dict, sims: int = 300) -> float:
+        """Risk on the first simulations only: a fast way to skip plans that are clearly unsafe."""
+        flow = self.other + self._supplier_effect(plan["supplier"]) + self._loan_effect(plan["loan"])[0]
+        inflow = self.sampled[np.arange(len(self.invoices)), self.treatments(plan), :sims].sum(axis=0) if self.invoices else 0.0
+        return float(((self.start + np.cumsum(np.broadcast_to(flow, (sims, self.weeks)) + inflow, axis=1)).min(axis=1) < 0).mean())
+
+    def _smallest_loan(self, plan: dict) -> dict:
+        """The search uses coarse loan sizes. Cut the loan while the plan stays safe, so its cost is not overstated."""
+        step = self.cfg["loan_step"]
+        while plan["loan"] > step:
+            smaller = {**plan, "loan": float((math.ceil(plan["loan"] / step) - 1) * step)}
+            if not self.is_safe(smaller):
+                break
+            plan = smaller
+        return plan
+
     # -- search ------------------------------------------------------------------------
     def search(self, remind=(False, True), supplier=None, discounts: bool = True, factoring: bool = True,
                loans: bool = True, max_invoices: int | None = None,
                max_candidates: int | None = None) -> dict:
         """Cheapest plan that keeps the expected balance above the cushion and the risk under the target."""
         cfg = self.cfg
+        # Asking for something that nobody accepts changes nothing, so those plans are left out.
+        remind = remind if cfg["reminder_delay_reduction"] else (False,)
+        supplier = supplier if cfg["suppliers_accept"] else (0.0,)
+        discounts = discounts and cfg["discount_take_up"] > 0
         supplier = supplier if supplier is not None else (0.0, cfg["supplier_max_share"] / 2, cfg["supplier_max_share"])
         eligible = sorted((i for i, q in enumerate(self.quotes) if q), key=lambda i: self.quotes[i]["fee"])[: max_candidates or cfg["max_factoring_candidates"]]
         sets = [c for k in range((max_invoices or cfg["max_factored_invoices"]) + 1) for c in itertools.combinations(eligible, k)] if factoring else [()]
@@ -252,10 +280,14 @@ class RescueModel:
         # Cheapest first; for the same cost prefer no loan, fewer deals and less pressure on suppliers.
         viable.sort(key=lambda v: v[:5])
         best, best_risk = None, 1.1
-        for v in viable[: cfg["max_plans_stress_tested"]]:
+        for k, v in enumerate(viable):
+            # The cheapest plans get the full test. If none is safe, screen the rest quickly and fully test the promising ones.
+            if k >= cfg["max_plans_stress_tested"] and self._quick_risk(v[5]) > min(best_risk, cfg["max_shortfall_risk"] + 0.06):
+                continue
             risk = self.risk(v[5])
             if risk <= cfg["max_shortfall_risk"]:
-                return {"plan": v[5], "risk": risk, "meets_target": True, "plans_tried": tried}
+                plan = self._smallest_loan(v[5])
+                return {"plan": plan, "risk": self.risk(plan), "meets_target": True, "plans_tried": tried}
             if risk < best_risk:
                 best, best_risk = v[5], risk
         plan = best or fallback[1]
@@ -326,13 +358,73 @@ def _actions(model: RescueModel, plan: dict) -> list[dict]:
     return out
 
 
-def build_model(analysis: dict, offers: list[dict], uncertainty: dict) -> RescueModel:
+def build_model(analysis: dict, offers: list[dict], uncertainty: dict, case: str = "expected") -> RescueModel:
     loan = next((o for o in analysis["financing"]["options"] if o["product"] == "working_capital_loan"), {})
     loan_cap = min(loan.get("affordability_cap", 0.0), loan.get("score_cap", 0.0)) if loan.get("eligible") else 0.0
     # The cap for planning is the larger of the funding gap and 100k, so small loans can be compared too.
     loan_cap = min(loan_cap, max(100_000.0, 1.25 * analysis["forecast"]["funding_gap_base"]))
     return RescueModel(analysis["forecast"], analysis["open"], analysis["as_of"], analysis["credit"]["score"],
-                       uncertainty, offers, loan_cap)
+                       uncertainty, offers, loan_cap, case=case)
+
+
+def behaviour(cfg: dict) -> dict:
+    """The three assumptions about other people, as numbers."""
+    return {"reminder_removes": cfg["reminder_delay_reduction"], "discount_accepted_by": cfg["discount_take_up"], "suppliers_accept": cfg["suppliers_accept"]}
+
+
+def _case_results(models: dict[str, RescueModel], options: dict[str, dict]) -> list[dict]:
+    """Every option again, for each way people may respond. The options stay the same; only the responses change."""
+    out = []
+    for case, model in models.items():
+        rows = [{**_describe(model, name, plan), "meets_target": model.is_safe(plan)} for name, plan in options.items()]
+        out.append({"case": case, "behaviour": behaviour(model.cfg), "options": rows})
+    return out
+
+
+def _fallback(model: RescueModel, plan: dict) -> dict:
+    """What if nobody agrees? Keep what the plan already sold, sell one more invoice if needed, and take a loan later.
+
+    `model` is the pessimistic one. The result builds on the plan, so an owner who already started it can still follow it.
+    It gives the latest date on which he can decide and stay safe, and the cheapest way for that date.
+    """
+    if model.is_safe(plan):
+        return {"needed": False}
+    cfg, step, lead = model.cfg, model.cfg["loan_step"], model.cfg["loan_lead_weeks"]
+    sold = tuple(plan.get("factor", ()))
+    more = sorted((i for i, q in enumerate(model.quotes) if q and i not in sold), key=lambda i: model.quotes[i]["fee"])[: cfg["max_factoring_candidates"]]
+    bases = []
+    for extra in [(), *((i,) for i in more)]:
+        base = {**plan, "factor": sold + extra, "discount": tuple(i for i in plan.get("discount", ()) if i not in extra)}
+        bases.append((extra, base, model.sampled_paths(base), model.expected_path(base), model.cost(base)))
+    room = model.loan_cap - plan.get("loan", 0.0)
+    for start in range(model.weeks - 1, lead - 1, -1):
+        found = []
+        for extra, _, sampled, expected, cost in bases:
+            for amount in np.arange(step, room + 1, step):
+                flow, interest, payment = model._loan_effect(float(amount), start)
+                path = expected + np.cumsum(flow)
+                if start and path[:start].min() < model.cushion:
+                    break  # the money would come too late, however large the loan
+                if path.min() < model.cushion:
+                    continue
+                risk = float(((sampled + np.cumsum(flow)).min(axis=1) < 0).mean())
+                if risk <= cfg["max_shortfall_risk"]:
+                    found.append((cost + interest, len(extra), extra, float(amount), payment, risk, path))
+                    break
+        if found:
+            cost, _, extra, amount, payment, risk, path = min(found, key=lambda f: f[:2])
+            return {
+                "needed": True, "found": True, "loan": amount, "monthly_payment": round(payment, 2),
+                "provider": model.loan_offer["provider"], "yearly_rate": model.loan_offer["annual_rate"],
+                "also_sell": [model.invoices[i]["invoice_number"] for i in extra],
+                "also_sell_amount": round(sum(model.quotes[i]["advance"] for i in extra), 2),
+                "borrowed": round(sum(model.quotes[i]["advance"] for i in (*sold, *extra)) + plan.get("loan", 0.0) + amount, 2),
+                "decide_by": (model.as_of + timedelta(days=7 * (start - lead))).isoformat(),
+                "money_by": (model.as_of + timedelta(days=7 * start)).isoformat(), "lead_weeks": lead,
+                "total_cost": round(cost, 2), "shortfall_risk": round(risk, 4), "lowest_balance": round(float(path.min()), 2),
+                "expected_path": [round(float(x), 2) for x in path],
+            }
+    return {"needed": True, "found": False}
 
 
 def build_rescue_plan(analysis: dict, offers: list[dict], uncertainty: dict) -> dict:
@@ -349,11 +441,12 @@ def build_rescue_plan(analysis: dict, offers: list[dict], uncertainty: dict) -> 
         "simulations": cfg["simulations"],
         "before": nothing,
         "assumptions": [
-            f"A reminder removes {cfg['reminder_delay_reduction']:.0%} of a customer's predicted delay",
-            f"Suppliers accept {cfg['supplier_extension_weeks']} extra weeks on up to {cfg['supplier_max_share']:.0%} of each bill",
-            f"{cfg['discount_take_up']:.0%} of customers accept {cfg['discount_rate']:.0%} off for paying within {cfg['discount_days']} days",
+            f"In the expected case, a reminder removes {cfg['reminder_delay_reduction']:.0%} of a customer's predicted delay",
+            f"In the expected case, suppliers accept {cfg['supplier_extension_weeks']} extra weeks on up to {cfg['supplier_max_share']:.0%} of each bill",
+            f"In the expected case, {cfg['discount_take_up']:.0%} of customers accept {cfg['discount_rate']:.0%} off for paying within {cfg['discount_days']} days",
             "Factoring pays the advance in week 1 and the rest, minus the fee, when the customer pays; it is with recourse",
             "Risk covers when customers pay, not surprises in costs or sales",
+            "The rates come from our team, not from a study. We do not know how likely each case is",
         ],
     }
     if nothing["lowest_balance"] >= 0 and nothing["shortfall_risk"] <= cfg["max_shortfall_risk"]:
@@ -361,15 +454,17 @@ def build_rescue_plan(analysis: dict, offers: list[dict], uncertainty: dict) -> 
                 "alternatives": [nothing], "plans_tried": 1}
     found = model.search()
     chosen = {**_describe(model, "Rescue plan", found["plan"], found["risk"]), "meets_target": found["meets_target"]}
-    alternatives = [nothing]
+    alternatives, options = [nothing], {"Do nothing": {}}
     for name, kwargs in (("Free actions only", {"discounts": False, "factoring": False, "loans": False}),
                          ("Factoring only", {"remind": (False,), "supplier": (0.0,), "discounts": False, "loans": False,
                                              "max_invoices": 6, "max_candidates": 16}),
                          ("Loan only", {"remind": (False,), "supplier": (0.0,), "discounts": False, "factoring": False})):
         alt = model.search(**kwargs)
+        options[name] = alt["plan"]
         alternatives.append({**_describe(model, name, alt["plan"], alt["risk"]), "meets_target": alt["meets_target"]})
     nothing["meets_target"] = False
     alternatives.append(chosen)
+    options["Rescue plan"] = found["plan"]
     # What happens to the same plan when people say no?
     sensitivity = []
     for case, change in (("Reminders have no effect", {"remind": False}), ("Suppliers refuse", {"supplier": 0.0}),
@@ -382,6 +477,9 @@ def build_rescue_plan(analysis: dict, offers: list[dict], uncertainty: dict) -> 
         b = model.search(supplier=(0.0,))
         result["plan_b"] = {**_describe(model, "Plan B: suppliers refuse", b["plan"], b["risk"]), "meets_target": b["meets_target"],
                             "actions": _actions(model, b["plan"])}
+    models = {case: model if case == "expected" else build_model(analysis, offers, uncertainty, case) for case in cfg["cases"]}
+    result["cases"] = _case_results(models, options)
+    result["fallback"] = _fallback(models["pessimistic"], found["plan"])
     result["sensitivity"] = sensitivity
     return {**result, "needed": True, "plan": chosen, "actions": _actions(model, found["plan"]),
             "meets_target": found["meets_target"], "alternatives": alternatives, "plans_tried": found["plans_tried"]}

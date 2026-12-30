@@ -91,18 +91,18 @@
       },
       {
         "name": "Factoring only",
-        "total_cost": 18686.8,
-        "borrowed": 359805.0,
-        "lowest_balance": 133390.44,
-        "shortfall_risk": 0.132,
-        "meets_target": false
+        "total_cost": 19175.2,
+        "borrowed": 262565.0,
+        "lowest_balance": 178275.84,
+        "shortfall_risk": 0.088,
+        "meets_target": true
       },
       {
         "name": "Loan only",
-        "total_cost": 28232.29,
-        "borrowed": 296000.0,
-        "lowest_balance": 157672.12,
-        "shortfall_risk": 0.0825,
+        "total_cost": 26706.22,
+        "borrowed": 280000.0,
+        "lowest_balance": 144593.14,
+        "shortfall_risk": 0.1,
         "meets_target": true
       },
       {

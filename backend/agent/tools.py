@@ -81,6 +81,9 @@ def _rescue(ctx: AgentContext, _: dict) -> dict:
         "plan": {k: p["plan"].get(k) for k in brief}, "actions": [{k: a[k] for k in keep if k in a} for a in p["actions"]],
         "alternatives": [{k: a.get(k) for k in brief} for a in p["alternatives"]],
         "if_people_say_no": p.get("sensitivity", []), "assumptions": p["assumptions"],
+        "cases": [{"case": c["case"], **c["behaviour"], "options": [{k: o[k] for k in ("name", "total_cost", "lowest_balance", "shortfall_risk", "meets_target")}
+                                                                    for o in c["options"]]} for c in p.get("cases", [])],
+        "fallback_if_nobody_agrees": {k: v for k, v in p.get("fallback", {}).items() if k != "expected_path"},
     }
     if p.get("plan_b"):
         b = p["plan_b"]
@@ -181,7 +184,7 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
     Tool("get_late_payers", "Open invoices ranked by how late the model expects them to be paid.",
          _object(limit={"type": "integer", "minimum": 1, "maximum": 20}), _late),
     Tool("build_rescue_plan", "Cheapest combination of reminders, supplier terms, discounts, factoring and loan that keeps cash positive, "
-         "with its risk, alternatives and plan B.", _object(), _rescue),
+         "with its risk, alternatives, plan B, and what happens if people respond well, as expected, or refuse.", _object(), _rescue),
     Tool("simulate_what_if", "Test an idea before doing it: cost, lowest balance and shortfall risk before and after.",
          _object(send_reminders={"type": "boolean"}, supplier_share={"type": "number", "minimum": 0, "maximum": 0.2},
                  factor_invoices=_INVOICES, discount_invoices=_INVOICES, loan_amount={"type": "number", "minimum": 0, "maximum": 5_000_000}), _what_if),

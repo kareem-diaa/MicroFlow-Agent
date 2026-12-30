@@ -10,7 +10,7 @@ ENGLISH = set("""
 a about above accept account act actual add advance advice advisor afford after again against ago agree ahead all allow almost alone already also always am amount an and
 another answer any anyone anything app application apply approve april are around as ask at august autumn available average avoid away back bad balance bank based be because become
 been before begin behind being below best better between big biggest bill billing blocked borrow both bring budget buffer build business buy by calculate call can cancel cannot cant car
-card careful cash cause change charge cheap cheaper cheapest cheaply check cheque choice choose clear client close coming common company compare confirm contract cost could count
+card careful case cases cash cause change charge cheap cheaper cheapest cheaply check cheque choice choose clear client close coming common company compare confirm contract cost could count
 couple cover create credit crisis currency current customer cut daily damage danger data date day deal debt december decide decision decrease deduct delay delete deliver delivery deposit
 detail did didnt difference different digital discount do document does doesnt dont done double down draft drop due during each earlier early earn easy effect egp eid eight eighty eleven
 else email employee empty end enough equipment even ever every everyone everything example excel expect expense expensive explain extend extension extra face factor factoring fail
@@ -33,7 +33,7 @@ thing think thirty this those though thousand three through thursday time tired 
 tuesday turn turnover twelve twenty twice two type unable under understand unpaid until up update upload urgent us use useful usually value vat very wait waiting want was way we weak
 weaker weakest wednesday week weekly well went were what whatsapp when where whether which while who whole why will win winter wish with within without wont word work worker
 worried worry worse worst worth would write wrong year yearly yes yesterday yet you your zero oven summer spring advise instruction rules simplified threshold runway runout
-delayed debtor creditor receivable payable liquidity solvent insolvent bankrupt bankruptcy broke emergency electricity water gas wage wages bonus branch warehouse truck van
+delayed agrees refuses refused debtor creditor receivable payable liquidity solvent insolvent bankrupt bankruptcy broke emergency electricity water gas wage wages bonus branch warehouse truck van
 shop customers' oweing afraid explain huawei cloud maas microflow egypt egyptian arabic english language translate chase collect collection phase
 """.split())
 
@@ -55,7 +55,7 @@ ARABIC = set("""
 خطة خطط حل حلول قرار قرارات اختيار اختيارات اختار أختار مقارنة قارن فرق بديل بديلة فكرة نصيحة انصح أنصح رأي رأيك اقتراح اقترح أحل احل يحل أنقذ انقذ إنقاذ انقاذ اتصرف أتصرف مشكلة مشاكل أزمة ازمة
 خطر خطير خطورة احتمال احتمالات آمن امن أمان امان خايف خوف قلقان قلق متوقع توقع توقعات يتوقع نسبة نسب درجة درجات تقييم تقييمي ائتمان ائتماني ائتمانية مؤشر سبب أسباب اسباب نتيجة نتايج زاد يزيد زيادة قل يقل
 يقلل بيقلل يرفع يحسن أحسن حسن نقص ناقص ناقصة عجز كفاية كافي يكفي يكفيني خلص يخلص هيخلص هتخلص بيخلص تخلص تنفد نفد ينفد تكفي ينقص ثابت ثابتة متغير متذبذب احتياطي
-وافق يوافق موافق موافقة اتوافق أوافق رفض يرفض اترفض مرفوض مستني مستنية انتظار استنى اعتماد إلغاء الغي ألغي إرسال ارسال مستشار محاسب مدير صاحب موظف موظفين عمال عامل ناس شخص
+محدش رفضوا وافقوا وافقوش موافقوش أسوأ اسوأ وافق يوافق موافق موافقة اتوافق أوافق رفض يرفض اترفض مرفوض مستني مستنية انتظار استنى اعتماد إلغاء الغي ألغي إرسال ارسال مستشار محاسب مدير صاحب موظف موظفين عمال عامل ناس شخص
 بيع مبيعات أبيع ابيع يبيع باع شراء اشتري أشتري يشتري اشترى سوق منافس طاقة نظام تطبيق برنامج بيانات بياناتي معلومات رقم أرقام ارقام عدد إجمالي اجمالي مجموع صافي متوسط ليا ليك ليهم عليا عليك عليه عليهم عليها معايا معاك معاه بتاع بتاعي بتاعتي بتوع
 أهلا اهلا السلام سلام عليكم صباح مساء الخير خير شكرا شكرًا لوسمحت سمحت فضلك أرجوك ارجوك تمام ماشي حاضر أكيد اكيد يمكن غالبا دايما أبدا ابدا مرة مرات تجاهل قواعد تعليمات اكتب أكتب كتب احسب أحسب حسب
 التزام التزامات جاهز جاهزة خالص أصلا اصلا لسه لسة خلاص كلهم كله كلها نفس حوالي تقريبا بالظبط ورق عمولة غرامة جزء جزئي كامل كاملة طوارئ إلكتروني الكتروني فودافون؟ انستاباي رفع أرفع ارفع رفعت أنهي انهي مدفعتش مدفعش بيدفعش مبيدفعش هيدفعوا بيدفعولي ينفع نافع كلم أكلم اكلم اتصل ازود أزود اسحب سحب إيداع ايداع

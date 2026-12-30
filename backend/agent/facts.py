@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 
 FACTORS_AR = {
     "liquidity_buffer": "الكاش الاحتياطي", "digital_footprint": "التحصيل الإلكتروني", "net_cash_margin": "اللي بيدخل مقابل اللي بيخرج",
@@ -36,6 +37,14 @@ def n(x: float) -> str:
 
 def pct(x: float) -> str:
     return f"{x * 100:.0f}%"
+
+
+MONTHS_AR = ("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+
+
+def day(iso: str, ar: bool) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.day} {MONTHS_AR[d.month - 1] if ar else d.strftime('%B')} {d.year}"
 
 
 def invoices(count: int, ar: bool) -> str:
@@ -108,12 +117,44 @@ def _steps(actions: list[dict], ar: bool) -> str:
     return "، و".join(parts) if ar else ", ".join(parts)
 
 
+def _case_risk(r: dict, case: str) -> float | None:
+    options = next((c["options"] for c in r.get("cases", []) if c["case"] == case), [])
+    return next((o["shortfall_risk"] for o in options if o["name"] == "Rescue plan"), None)
+
+
+def _assumption(r: dict) -> Fact:
+    """Always shown with the cost: the plan depends on other people, and this is what happens when they refuse."""
+    worst = _case_risk(r, "pessimistic")
+    if worst is None or worst <= r["plan"]["shortfall_risk"]:
+        return Fact("plan.assumption", "The plan stays as safe even if customers and suppliers refuse.", "الخطة بتفضل آمنة بنفس الدرجة حتى لو العملاء والموردين رفضوا.")
+    return Fact("plan.assumption", f"This assumes that customers and suppliers respond as we expect. If nobody agrees and you change nothing, the chance rises to {pct(worst)}.",
+                f"ده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين. لو محدش وافق وإنت ما غيرتش حاجة، الاحتمال هيزيد لـ {pct(worst)}.")
+
+
+def _fallback(f: dict) -> Fact | None:
+    if not f.get("needed"):
+        return None
+    if not f["found"]:
+        return Fact("plan.fallback", "If nobody agrees, I did not find a safe fallback with the test lenders. Talk to your advisor before you start.",
+                    "لو محدش وافق، ملقيتش خطة بديلة آمنة عند شركات التمويل التجريبية. كلّم المستشار قبل ما تبدأ.")
+    count = len(f["also_sell"])
+    sell_en = f"sell {count} more invoice this week for EGP {n(f['also_sell_amount'])}, then " if count else ""
+    sell_ar = f"بيع {invoices(count, True)} زيادة الأسبوع ده مقابل {n(f['also_sell_amount'])} جنيه، وبعدين " if count else ""
+    return Fact(
+        "plan.fallback",
+        f"If nobody agrees: {sell_en}decide by {day(f['decide_by'], False)} on a loan of EGP {n(f['loan'])}. "
+        f"The total cost becomes EGP {n(f['total_cost'])}, and the chance of running out of cash is {pct(f['shortfall_risk'])}.",
+        f"لو محدش وافق: {sell_ar}قرر قبل {day(f['decide_by'], True)} تاخد قرض {n(f['loan'])} جنيه. "
+        f"التكلفة الكلية هتبقى {n(f['total_cost'])} جنيه، واحتمال إن الكاش يخلص {pct(f['shortfall_risk'])}.")
+
+
 def _rescue(r: dict) -> list[Fact]:
     if not r["needed"]:
         return [Fact("plan.not_needed", "Cash stays positive for the next 13 weeks. You do not need to borrow.",
                      "مفيش خطر على السيولة الـ 13 أسبوع الجايين، ومش محتاج تستلف.")]
     p, out = r["plan"], []
-    loan = next((a for a in r["alternatives"] if a["name"] == "Loan only"), None)
+    single = {a["name"]: a for a in r["alternatives"] if a["meets_target"]}
+    loan, sell = single.get("Loan only"), single.get("Factoring only")
     safe = () if p["meets_target"] else ("plan.not_safe",)
     out += [
         Fact("plan.steps", f"The rescue plan: {_steps(r['actions'], False)}.", f"خطة الإنقاذ: {_steps(r['actions'], True)}.", needs=("plan.cost",)),
@@ -121,7 +162,7 @@ def _rescue(r: dict) -> list[Fact]:
              needs=("plan.risk", "plan.assumption", *safe)),
         Fact("plan.risk", f"With the rescue plan, the chance of running out of cash is {pct(p['shortfall_risk'])}.",
              f"مع خطة الإنقاذ، احتمال إن الكاش يخلص {pct(p['shortfall_risk'])}.", needs=safe),
-        Fact("plan.assumption", "This assumes that customers and suppliers respond as we expect.", "ده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين."),
+        _assumption(r),
         Fact("plan.borrowed", f"The rescue plan borrows EGP {n(p['borrowed'])}.", f"خطة الإنقاذ فيها تمويل بقيمة {n(p['borrowed'])} جنيه."),
         Fact("plan.lowest", f"With the rescue plan, the lowest expected balance is EGP {n(p['lowest_balance'])}.",
              f"مع خطة الإنقاذ، أقل رصيد متوقع {n(p['lowest_balance'])} جنيه."),
@@ -132,6 +173,18 @@ def _rescue(r: dict) -> list[Fact]:
     if loan:
         out.append(Fact("plan.loan_only", f"A loan alone would cost EGP {n(loan['total_cost'])}, and the chance of running out of cash would be {pct(loan['shortfall_risk'])}.",
                         f"القرض لوحده كان هيكلف {n(loan['total_cost'])} جنيه، واحتمال إن الكاش يخلص معاه {pct(loan['shortfall_risk'])}."))
+    risks = [_case_risk(r, c) for c in ("optimistic", "expected", "pessimistic")]
+    if None not in risks:
+        good, normal, bad = map(pct, risks)
+        out.append(Fact("plan.cases", f"The chance of running out of cash with the rescue plan is {good} if people respond better than we expect, {normal} if they respond as we expect, "
+                        f"and {bad} if nobody agrees.",
+                        f"احتمال إن الكاش يخلص مع خطة الإنقاذ: {good} لو الناس استجابت أحسن من المتوقع، و{normal} لو استجابت زي المتوقع، و{bad} لو محدش وافق.", needs=("plan.fallback",)))
+    fallback = _fallback(r.get("fallback_if_nobody_agrees", {}))
+    if fallback:
+        out.append(fallback)
+    if sell:
+        out.append(Fact("plan.factoring_only", f"Only selling invoices, without asking anyone else, would cost EGP {n(sell['total_cost'])}, and the chance of running out of cash would be {pct(sell['shortfall_risk'])}.",
+                        f"بيع الفواتير لوحده، من غير ما تطلب حاجة من حد تاني، كان هيكلف {n(sell['total_cost'])} جنيه، واحتمال إن الكاش يخلص معاه {pct(sell['shortfall_risk'])}."))
     b = r.get("plan_b_if_suppliers_refuse")
     if b:
         out.append(Fact("plan.b", f"If suppliers refuse, plan B costs EGP {n(b['total_cost'])}, and the chance of running out of cash is {pct(b['shortfall_risk'])}.",

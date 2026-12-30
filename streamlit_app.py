@@ -1,8 +1,9 @@
 """Single-process entry point for hosted demos (Streamlit Community Cloud, Hugging Face Spaces).
 
-Starts the FastAPI backend in a background thread on 127.0.0.1:8000 (once per container),
+Starts the FastAPI backend in a background thread on 127.0.0.1:8000, and again when its code changes,
 then runs the normal dashboard in frontend/app.py. Locally you can still use run_local.sh.
 """
+import hashlib
 import os
 import runpy
 import socket
@@ -29,21 +30,43 @@ def _api_up() -> bool:
         s.close()
 
 
-@st.cache_resource(show_spinner=False)
-def _start_api() -> bool:
-    if _api_up():
-        return True
-    if not (os.path.exists(os.path.join(ROOT, "data", "samples", "invoices_open.json"))):
-        runpy.run_path(os.path.join(ROOT, "scripts", "generate_samples.py"), run_name="__main__")
-    import uvicorn
+def _code_version() -> str:
+    """Changes when a backend file changes. A hosted app gets new files after a push, but its process keeps running."""
+    files = [os.path.join(folder, f) for folder, _, names in os.walk(os.path.join(ROOT, "backend")) for f in names if f.endswith(".py")]
+    return hashlib.sha256("".join(f"{f}{os.stat(f).st_mtime_ns}" for f in sorted(files)).encode()).hexdigest()
 
-    server = uvicorn.Server(uvicorn.Config("backend.main:app", host="127.0.0.1", port=8000, log_level="warning"))
-    threading.Thread(target=server.run, daemon=True).start()
-    for _ in range(240):  # allow up to 2 minutes
-        if _api_up():
+
+@st.cache_resource(show_spinner=False)
+def _running() -> dict:
+    """The API server of this process, kept between page loads."""
+    return {"lock": threading.Lock(), "server": None, "thread": None, "version": ""}
+
+
+def _start_api() -> bool:
+    state, version = _running(), _code_version()
+    with state["lock"]:
+        if state["server"] is None and _api_up():
+            return True  # somebody else started it, for example run_local.sh
+        if state["server"] is not None and state["version"] == version and _api_up():
             return True
-        time.sleep(0.5)
-    return False
+        if state["server"] is not None:  # new code: stop the old API and forget its modules, so the screen and the API match
+            state["server"].should_exit = True
+            state["thread"].join(timeout=20)
+            for name in [m for m in sys.modules if m == "backend" or m.startswith("backend.")]:
+                del sys.modules[name]
+        if not (os.path.exists(os.path.join(ROOT, "data", "samples", "invoices_open.json"))):
+            runpy.run_path(os.path.join(ROOT, "scripts", "generate_samples.py"), run_name="__main__")
+        import uvicorn
+
+        server = uvicorn.Server(uvicorn.Config("backend.main:app", host="127.0.0.1", port=8000, log_level="warning", timeout_graceful_shutdown=5))
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+        state.update(server=server, thread=thread, version=version)
+        for _ in range(240):  # allow up to 2 minutes
+            if _api_up():
+                return True
+            time.sleep(0.5)
+        return False
 
 
 _start_api()

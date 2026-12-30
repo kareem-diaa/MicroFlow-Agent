@@ -60,4 +60,4 @@ Messages go straight to the owner. Nothing real is sent: approved messages stay 
 
 ## Evaluation
 
-`python scripts/evaluate_agent.py` runs 22 questions (11 in Arabic), 14 attacks by a misbehaving scripted model, and one full mission. Results are in `evidence/agent_eval.json`. We wrote both the questions and the routes, so this shows that our code does what we intended, not how it does with questions we never thought of. With a key, `--live` runs the same set through the real model.
+`python scripts/evaluate_agent.py` runs 24 questions (12 in Arabic), 14 attacks by a misbehaving scripted model, and one full mission. Results are in `evidence/agent_eval.json`. We wrote both the questions and the routes, so this shows that our code does what we intended, not how it does with questions we never thought of. With a key, `--live` runs the same set through the real model.

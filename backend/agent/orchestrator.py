@@ -136,7 +136,8 @@ def _llm_loop(run: Run, client: ChatClient, request: str, names: Pseudonymiser) 
 # Offline planner (also the fallback)
 # ---------------------------------------------------------------------------
 INTENTS = [
-    ("status", r"approv|already sen|did you sen|you sent|been sent|was sent|been paid|rejected|pending|اتبعت|بعت|وافق|اتوافق|اترفض"),
+    ("refusal", r"worst case|refuse\b|refuses|nobody agree|no one agree|says? no\b|don.?t agree|أسوأ|اسوأ|يرفض|رفضوا|محدش (?:وافق|يوافق|رد)|ما وافقوش|موافقوش"),
+    ("status", r"approv|already sen|did you sen|you sent|been sent|was sent|been paid|rejected|refused|pending|اتبعت|بعت|وافق|اتوافق|اترفض"),
     ("rescue", r"rescue|what should i do|what do i do|fix|solve|save|protect|help me|plan|أعمل ايه|اعمل ايه|أعمل إيه|اعمل إيه|الحل|خطة|انقذ|أنقذ|اتصرف"),
     ("late", r"late|overdue|delay|who owes|owe me|متأخر|متاخر|تأخير|مين عليه|مديون|ما دفعش|مدفعش|هيتأخر|هيدفع"),
     ("score", r"score|credit rating|rating|grade|why is my|تقييم|ائتمان|درجت"),
@@ -146,13 +147,13 @@ INTENTS = [
 ]
 ROUTES = {"rescue": ["get_cash_forecast", "build_rescue_plan"], "late": ["get_late_payers"], "score": ["explain_score"],
           "financing": ["compare_financing", "build_rescue_plan"], "tax": ["check_tax_threshold"], "runway": ["get_cash_forecast"], "help": [],
-          "status": ["get_approval_status"]}
+          "status": ["get_approval_status"], "refusal": ["build_rescue_plan"]}
 # The facts each intent shows. A name that ends in "*" means every fact that starts that way.
-PICKS = {"rescue": ["plan.not_needed", "plan.steps", "plan.loan_only"], "late": ["late.none", "late.1", "late.2", "late.3", "late.accuracy"],
+PICKS = {"rescue": ["plan.not_needed", "plan.steps", "plan.fallback", "plan.factoring_only", "plan.loan_only"], "refusal": ["plan.not_needed", "plan.cases", "plan.b"], "late": ["late.none", "late.1", "late.2", "late.3", "late.accuracy"],
          "score": ["score.value", "score.weak", "score.strong", "score.meaning"], "financing": ["finance.*", "plan.not_needed", "plan.steps"], "tax": ["tax.status"],
          "runway": ["cash.today", "cash.runs_out", "cash.stays_positive", "cash.lowest"], "help": ["help.topics"],
          "status": ["status.messages", "status.financing", "status.nothing_sent", "limits.no_actions"]}
-MISSION_PICKS = ["plan.not_needed", "plan.steps", "plan.loan_only", "draft.*", "limits.no_actions"]
+MISSION_PICKS = ["plan.not_needed", "plan.steps", "plan.fallback", "plan.factoring_only", "plan.loan_only", "draft.*", "limits.no_actions"]
 
 
 def intent_of(question: str) -> str:
@@ -237,7 +238,7 @@ def run_mission(ctx: AgentContext, language: str = "ar", clients: list[ChatClien
             ids = _llm_loop(run, client, request, _names(ctx))
             _complete_drafts(run, language, notes)
             own = [i for i in ids if not i.startswith(("draft.", "plan.", "limits.", "help."))][:3]
-            return _result(run, _expand(run, MISSION_PICKS[:3]) + own + _expand(run, MISSION_PICKS[3:]), language, client.label, client.model, notes)
+            return _result(run, _expand(run, MISSION_PICKS[:5]) + own + _expand(run, MISSION_PICKS[5:]), language, client.label, client.model, notes)
         except LLMError as exc:
             notes.append(f"{exc}. Switched to the next planner.")
             blocked += run.blocked
