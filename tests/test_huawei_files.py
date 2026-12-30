@@ -52,3 +52,11 @@ def test_plan_checker(kind, after, bad):
 
 def test_plan_checker_stops_database_deletion():
     assert check_plan.check(_plan("huaweicloud_rds_instance", None, ("delete",)))
+
+
+def test_a_test_on_huawei_cloud_never_replaces_the_gemini_result():
+    spec = importlib.util.spec_from_file_location("live_test", ROOT / "scripts" / "live_test.py")
+    live = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(live)
+    names = [live.result_file(second, offline, provider).name for second in (False, True) for offline, provider in ((False, "gemini"), (False, "maas"), (True, None))]
+    assert names == ["live_test.json", "live_test_maas.json", "live_test_offline.json", "live_test_second.json", "live_test_second_maas.json", "live_test_second_offline.json"]

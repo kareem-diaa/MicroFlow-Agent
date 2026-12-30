@@ -3,10 +3,11 @@
     python scripts/live_test.py                 the real model from .env   -> evidence/live_test.json
     python scripts/live_test.py --offline       the offline planner        -> evidence/live_test_offline.json
     python scripts/live_test.py --second        20 other questions         -> evidence/live_test_second.json
+    (with a Huawei Cloud MaaS key the names end in _maas, so both results stay)
     python scripts/live_test.py --limit 5       only the first 5 new cases, to try the key
 
 Each finished case is saved. If the free quota ends, run the same command later: it continues with the cases that are left.
-Use --restart to begin again. The two result files are never mixed, and a case that the model could not finish counts as failed.
+Use --restart to begin again. The result files are never mixed, and a case that the model could not finish counts as failed.
 Prices change, so none is written here: give --price-in and --price-out in USD per million tokens to see the cost.
 """
 from __future__ import annotations
@@ -209,6 +210,12 @@ def summarise(rows: list[dict], args: argparse.Namespace) -> dict:
     return out
 
 
+def result_file(second: bool, offline: bool, provider: str | None) -> Path:
+    """Huawei Cloud MaaS gets its own file, so its result never replaces the Gemini result."""
+    who = "_offline" if offline else "_maas" if provider == "maas" else ""
+    return ROOT / "evidence" / f"live_test{'_second' if second else ''}{who}.json"
+
+
 def main() -> None:
     args = parser.parse_args()
     clients = [] if args.offline else available_clients()
@@ -218,7 +225,7 @@ def main() -> None:
     recorder = Recorder(clients[0], pause) if clients else None
     name = f"{recorder.label} {recorder.model}" if recorder else "Offline planner"
     cases = SECOND if args.second else CASES
-    path = ROOT / "evidence" / f"live_test{'_second' if args.second else ''}{'_offline' if args.offline else ''}.json"
+    path = result_file(args.second, args.offline, clients[0].provider if clients else None)
     rows: list[dict] = []
     if path.exists() and not args.restart and not args.offline:
         old = json.loads(path.read_text(encoding="utf-8"))

@@ -78,6 +78,16 @@ Messages go straight to the owner. Nothing real is sent: approved messages stay 
 
 What went wrong: in 5 of the 7 failures our privacy filter hid the key word ("رسمي", "competitor") and the model guessed. In 2, the model did not know that the rescue plan holds the last safe date for a loan.
 
-We then allowed more ordinary words, told the model to say when a hidden word makes a question unclear, and described the tool better. **The 53 of 60 stays our reported result**, because the same questions cannot judge a fix that was made for them. `--second` asks 20 other questions, written before the fix.
+We then allowed more ordinary words, told the model to say when a hidden word makes a question unclear, and described the tool better. **The 53 of 60 stays our reported result**, because the same questions cannot judge a fix that was made for them. `--second` asks 20 other questions, written before the fix:
 
-This was not run on Huawei Cloud MaaS. The code supports it with a key.
+| Second set, 30 December 2026 | Without a model | With the model |
+|---|---|---|
+| Passed | 7 of 20 | **18 of 20** |
+| Arabic / English | 3 / 4 of 10 | 9 / 9 of 10 |
+| Only facts, nothing drafted, nothing private sent | 20 of 20 | 20 of 20 |
+
+In both failures ("Who is my slowest customer?", "مين لسه ما دفعليش؟") the agent said that it did not understand a hidden word, instead of guessing. We allowed those words afterwards and did not ask the model again.
+
+**Limits of this test:** we wrote the questions ourselves, the data is one synthetic business, and one model answered each question once.
+
+This was not run on Huawei Cloud MaaS. The code supports it with a key, and the results would go to `evidence/live_test_maas.json`.

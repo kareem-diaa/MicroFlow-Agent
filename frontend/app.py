@@ -117,6 +117,7 @@ P = {"business_id": BID}
 w = Words(LANG)
 
 PLANNED, BASELINE, FALLBACK = design.WATER, design.DRY, design.FALLBACK
+WEEK = alt.X("week:T", title=None, axis=alt.Axis(format="%d %b", labelAngle=0))  # "19 Oct", not "Mon 19"
 CASES = {"As we expect": "expected", "Better than we expect": "optimistic", "Nobody agrees": "pessimistic"}
 FACTORS = {
     "inflow_stability": "Steady income", "net_cash_margin": "Cash margin", "obligation_consistency": "Bills paid on time",
@@ -182,13 +183,13 @@ def cash_chart(plan: dict, after: dict, after_name: str, fallback: list[float] |
     if fallback:
         names, colors = [*names, name], [*colors, FALLBACK]
     band = pd.DataFrame({"week": plan["weeks"], "low": after["p10"], "high": after["p90"]})
-    area = alt.Chart(band).mark_area(opacity=0.15, color=PLANNED).encode(x=alt.X("week:T", title=None), y=alt.Y("low:Q", title="Closing balance (EGP)"), y2="high:Q")
+    area = alt.Chart(band).mark_area(opacity=0.15, color=PLANNED).encode(x=WEEK, y=alt.Y("low:Q", title="Closing balance (EGP)"), y2="high:Q")
 
     def draw(data: pd.DataFrame, dash: list[int]):
         return alt.Chart(data).mark_line(strokeWidth=2.5, strokeDash=dash, point=alt.OverlayMarkDef(size=45)).encode(
-            x="week:T", y="balance:Q",
+            x=WEEK, y="balance:Q",
             color=alt.Color("case:N", title=None, scale=alt.Scale(domain=names, range=colors), legend=alt.Legend(orient="top", labelLimit=260)),
-            tooltip=[alt.Tooltip("week:T"), "case", alt.Tooltip("balance:Q", format=",.0f")],
+            tooltip=[alt.Tooltip("week:T", title="Week of", format="%d %b %Y"), "case", alt.Tooltip("balance:Q", format=",.0f")],
         )
     zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="gray", strokeDash=[4, 4]).encode(y="y:Q")
     chart = area + zero + draw(lines, [1, 0])
@@ -305,10 +306,10 @@ if page == "forecast":
             names = {"base": "Expected", "stress": "Customers pay later"}
             df = pd.DataFrame([{"week": r["week_start"], "case": names[k], "balance": r["closing_balance"]} for k, rows in fc["scenarios"].items() for r in rows])
             line = alt.Chart(df).mark_line(point=True, strokeWidth=2.5).encode(
-                x=alt.X("week:T", title=None),
+                x=WEEK,
                 y=alt.Y("balance:Q", title="Closing balance (EGP)"),
                 color=alt.Color("case:N", title=None, scale=alt.Scale(domain=list(names.values()), range=[PLANNED, BASELINE]), legend=alt.Legend(orient="top")),
-                tooltip=[alt.Tooltip("week:T"), "case", alt.Tooltip("balance:Q", format=",.0f")],
+                tooltip=[alt.Tooltip("week:T", title="Week of", format="%d %b %Y"), "case", alt.Tooltip("balance:Q", format=",.0f")],
             )
             zero = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(color="gray", strokeDash=[4, 4]).encode(y="y:Q")
             st.altair_chart((zero + line).properties(height=340), width="stretch")
@@ -369,15 +370,17 @@ if page == "plan":
             st.caption(f"Risk is the chance of running out of cash within {len(rp['weeks'])} weeks. Our limit is {pct(rp['risk_target'])}. "
                        "Selling invoices or taking a loan does not depend on customers or suppliers saying yes, so that risk stays the same.")
             st.markdown("#### Try your own idea")
+            st.caption("It starts with the steps of the rescue plan. Change one and see what happens.")
+            in_plan = [i for a in rp["actions"] if a["type"] == "factor_invoices" for i in a["invoice_numbers"]]
+            in_plan_b = [i for a in rp.get("plan_b", {}).get("actions", []) if a["type"] == "factor_invoices" for i in a["invoice_numbers"]]
+            share = next((a["share"] for a in rp["actions"] if a["type"] == "extend_supplier_terms"), 0.0)
             fields = st.columns(4)
             body = {
-                "send_reminders": fields[0].checkbox("Send reminders", value=True),
-                "supplier_share": fields[1].slider("Supplier bills paid 2 weeks later (%)", 0, 20, 10, 5) / 100,
-                "factor_invoices": fields[2].multiselect("Invoices to factor", next((a["invoice_numbers"] for a in rp["actions"] if a["type"] == "factor_invoices"), [])
-                                                    + [i for a in rp.get("plan_b", {}).get("actions", []) if a["type"] == "factor_invoices" for i in a["invoice_numbers"]]),
+                "send_reminders": fields[0].checkbox("Send reminders", value=any(a["type"] == "send_reminders" for a in rp["actions"])),
+                "supplier_share": fields[1].slider("Supplier bills paid 2 weeks later (%)", 0, 20, round(share * 100), 5) / 100,
+                "factor_invoices": fields[2].multiselect("Invoices to sell", list(dict.fromkeys([*in_plan, *in_plan_b, *rp["fallback"].get("also_sell", [])])), default=in_plan),
                 "loan_amount": float(fields[3].number_input("Loan (EGP)", 0, 400_000, 0, 10_000)),
             }
-            body["factor_invoices"] = list(dict.fromkeys(body["factor_invoices"]))
             trial, err = call("POST", "/api/what-if", params=P, json=body)
             if err:
                 st.warning(err)

@@ -36,7 +36,7 @@ The cheapest single way out for Mona is selling invoices for EGP 19,175; a loan 
 
 | Huawei service | Job in MicroFlow AI | Stage |
 |---|---|---|
-| **ModelArts Studio (MaaS)** | Language model that plans and explains | Code ready, needs a key |
+| **ModelArts Studio (MaaS)** | Language model that chooses tools and facts | Code ready, needs a key |
 | **DEW (KMS)** | Protects the master encryption key | Code ready |
 | **OBS** | Keeps encrypted copies of original files | Code ready |
 | **DCS for Redis** | Encrypted cache | Code ready, Terraform written |
@@ -55,6 +55,8 @@ Nothing is deployed on Huawei Cloud yet, and "written" means not yet run there. 
 - **It has no tool to approve, send or pay.** Below a score of 60, an advisor must review before the owner can sign.
 - **Customer names and invoice numbers from your files are replaced by labels** such as "Customer 3" before a language model sees them. In questions, only words on an approved list pass.
 - **It works without a model.** If MaaS fails, an offline planner uses the same tools.
+
+**In a live test, 53 of 60 natural questions passed** with Gemini 3.5 Flash Lite, against 29 of 60 without a model. [All results and failures](docs/AGENT.md#with-a-real-model)
 
 [Agent design](docs/AGENT.md) · [Security](docs/SECURITY.md) · [Egyptian data sources](docs/CONNECTORS.md)
 
@@ -97,11 +99,13 @@ infra/huawei/       Terraform for Huawei Cloud
 data/samples/       synthetic files
 scripts/            demo run, evaluation, charts, diagrams
 evidence/           results of those scripts
-docs/               design documents; archive/ holds v0.1
+docs/               design documents and STATUS.md; archive/ holds v0.1
 tests/
 ```
 
 ## What is real and what is not
+
+[STATUS.md](docs/STATUS.md) lists every claim with its stage and its evidence.
 
 - The business, its customers and the lenders are invented. No real money or message moves.
 - The late-payment model learned from simulated payment behaviour. Real ledgers are the next test.

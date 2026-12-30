@@ -37,6 +37,15 @@ The `.codeartsdoer` folder is read by Huawei's coding agent.
 
 `mcp/mcp_settings.json` connects CodeArts Agent to our own MCP server, so a developer can ask for the cash forecast or the rescue plan of the synthetic business from the editor. The server offers read-only tools.
 
+## First live step: the language model
+
+This step needs one key and no server.
+
+1. Put `MAAS_API_KEY` in `.env`. Never commit it or paste it anywhere else.
+2. `python scripts/check_llm.py` must say "Huawei Cloud MaaS: connected, tool calling works".
+3. `python scripts/live_test.py`, then `--second`. The results go to `evidence/live_test_maas.json` and `live_test_second_maas.json`, next to the Gemini results.
+4. Update the table above and [STATUS.md](STATUS.md) with the measured numbers.
+
 ## When we deploy
 
 1. Fill `terraform.tfvars` (ignored by git) and run `terraform plan`.
