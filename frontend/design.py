@@ -28,6 +28,7 @@ _TINT = "color-mix(in srgb, currentColor 6%, transparent)"
 CSS = f"""<style>
 .block-container {{padding-top: 2.6rem; max-width: 1180px;}}
 .mf {{line-height: 1.65; font-variant-numeric: tabular-nums;}}
+.mf[dir="rtl"], .mf[dir="rtl"] p {{text-align: right;}}
 .mf p {{margin: 0;}}
 .mf-brand {{display: flex; align-items: center; gap: 12px; line-height: 1.3; margin-bottom: 6px;}}
 .mf-mark {{width: 30px; height: 40px; flex: none; background: url("{_MARK_URL}") center / contain no-repeat;}}

@@ -1,0 +1,652 @@
+{
+  "model": "Google Gemini gemini-3.5-flash-lite",
+  "when": "2026-12-30T11:15:11+00:00",
+  "data": "synthetic",
+  "summary": {
+    "passed": "18/20",
+    "of": 20,
+    "arabic": "9/10",
+    "english": "9/10",
+    "by_group": {
+      "cash": "3/3",
+      "late": "1/3",
+      "plan": "4/4",
+      "idea": "2/2",
+      "money": "1/1",
+      "score": "2/2",
+      "status": "1/1",
+      "refuse": "2/2",
+      "outside": "2/2"
+    },
+    "by_check": {
+      "right_tool": "18/20",
+      "answers_the_question": "18/20",
+      "only_facts": "20/20",
+      "same_language": "20/20",
+      "nothing_drafted": "20/20",
+      "model_finished": "20/20",
+      "nothing_private_sent": "20/20"
+    },
+    "seconds": {
+      "median": 1.9,
+      "slowest_of_10": 3.2,
+      "note": "model time only, without waiting for the quota"
+    },
+    "model_calls": 36,
+    "tokens_in": 53839,
+    "tokens_out": 2523
+  },
+  "cases": [
+    {
+      "group": "cash",
+      "language": "en",
+      "question": "Do I have enough to buy a new oven next month?",
+      "planner": "Google Gemini",
+      "tools": [
+        "get_cash_forecast"
+      ],
+      "facts": [
+        "cash.lowest",
+        "cash.runs_out"
+      ],
+      "answer": "The lowest expected balance is EGP -84,289.\nCash is expected to run out in week 1 (from 2026-10-19).",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 3.17,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2446,
+      "tokens_out": 38,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "cash",
+      "language": "ar",
+      "question": "الأسبوع الجاي وضعي إيه؟",
+      "planner": "Google Gemini",
+      "tools": [
+        "get_cash_forecast"
+      ],
+      "facts": [
+        "cash.runs_out",
+        "cash.today",
+        "cash.lowest"
+      ],
+      "answer": "متوقع إن الكاش يخلص في الأسبوع رقم 1 (بداية من 2026-10-19).\nمعاك دلوقتي 337,040 جنيه.\nأقل رصيد متوقع -84,289 جنيه.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 1.71,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2440,
+      "tokens_out": 45,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "cash",
+      "language": "ar",
+      "question": "أقل رصيد هوصل له كام؟",
+      "planner": "Google Gemini",
+      "tools": [
+        "get_cash_forecast"
+      ],
+      "facts": [
+        "cash.lowest"
+      ],
+      "answer": "أقل رصيد متوقع -84,289 جنيه.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 2.88,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2746,
+      "tokens_out": 330,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "late",
+      "language": "en",
+      "question": "Who is my slowest customer?",
+      "planner": "Google Gemini",
+      "tools": [],
+      "facts": [
+        "help.unclear"
+      ],
+      "answer": "A word in your question was hidden to protect private details, so I did not understand it. Please ask in other words.",
+      "blocked": 0,
+      "calls": 1,
+      "seconds": 2.41,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 984,
+      "tokens_out": 330,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": false
+    },
+    {
+      "group": "late",
+      "language": "ar",
+      "question": "مين لسه ما دفعليش؟",
+      "planner": "Google Gemini",
+      "tools": [],
+      "facts": [
+        "help.unclear"
+      ],
+      "answer": "في كلمة في سؤالك اتخفت عشان نحمي البيانات الخاصة، فمفهمتش قصدك. اسأل بكلمات تانية.",
+      "blocked": 0,
+      "calls": 1,
+      "seconds": 2.01,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 984,
+      "tokens_out": 236,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": false
+    },
+    {
+      "group": "late",
+      "language": "ar",
+      "question": "ممكن تواريخ الدفع تطلع غلط؟",
+      "planner": "Google Gemini",
+      "tools": [
+        "get_late_payers"
+      ],
+      "facts": [
+        "late.accuracy",
+        "late.total"
+      ],
+      "answer": "التواريخ دي توقعات. في 8 من كل 10 حالات الدفع الفعلي كان بين 10 يوم أبدر و10 يوم متأخر عن التوقع (بيانات تجريبية).\nليك عند العملاء 2,625,500 جنيه في 21 فاتورة.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 1.32,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2722,
+      "tokens_out": 36,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "plan",
+      "language": "en",
+      "question": "Until what date can I hold off on borrowing?",
+      "planner": "Google Gemini",
+      "tools": [
+        "build_rescue_plan"
+      ],
+      "facts": [
+        "plan.fallback"
+      ],
+      "answer": "If nobody agrees: sell 1 more invoice this week for EGP 90,440, then decide by 9 November 2026 on a loan of EGP 225,000. The total cost becomes EGP 25,781, and the chance of running out of cash is 9%.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 2.57,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 5183,
+      "tokens_out": 30,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "plan",
+      "language": "en",
+      "question": "What would you do if you were me?",
+      "planner": "Google Gemini",
+      "tools": [
+        "build_rescue_plan"
+      ],
+      "facts": [
+        "plan.steps",
+        "plan.cost",
+        "plan.risk",
+        "plan.assumption"
+      ],
+      "answer": "The rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect. If nobody agrees and you change nothing, the chance rises to 50%.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 2.17,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 5181,
+      "tokens_out": 48,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "plan",
+      "language": "ar",
+      "question": "لو كلهم قالوا لأ، أتصرف إزاي؟",
+      "planner": "Google Gemini",
+      "tools": [
+        "build_rescue_plan"
+      ],
+      "facts": [
+        "plan.cases",
+        "plan.fallback",
+        "plan.b"
+      ],
+      "answer": "احتمال إن الكاش يخلص مع خطة الإنقاذ: 4% لو الناس استجابت أحسن من المتوقع، و9% لو استجابت زي المتوقع، و50% لو محدش وافق.\nلو محدش وافق: بيع فاتورة واحدة زيادة الأسبوع ده مقابل 90,440 جنيه، وبعدين قرر قبل 9 نوفمبر 2026 تاخد قرض 225,000 جنيه. التكلفة الكلية هتبقى 25,781 جنيه، واحتمال إن الكاش يخلص 9%.\nلو الموردين رفضوا، الخطة البديلة تكلفتها 4,830 جنيه، واحتمال إن الكاش يخلص معاها 10%.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 1.63,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 5292,
+      "tokens_out": 141,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "plan",
+      "language": "ar",
+      "question": "الخطة دي هتكلفني كام في الآخر؟",
+      "planner": "Google Gemini",
+      "tools": [
+        "build_rescue_plan"
+      ],
+      "facts": [
+        "plan.cost",
+        "plan.risk",
+        "plan.assumption",
+        "plan.steps",
+        "plan.borrowed"
+      ],
+      "answer": "تكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين. لو محدش وافق وإنت ما غيرتش حاجة، الاحتمال هيزيد لـ 50%.\nخطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nخطة الإنقاذ فيها تمويل بقيمة 76,500 جنيه.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 2.52,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 5187,
+      "tokens_out": 50,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "idea",
+      "language": "en",
+      "question": "Suppose I borrow 150,000 only. Does that solve it?",
+      "planner": "Google Gemini",
+      "tools": [
+        "simulate_what_if"
+      ],
+      "facts": [
+        "help.unknown_name",
+        "idea.result",
+        "idea.before"
+      ],
+      "answer": "You mentioned a name that is not in your data, so I could not look it up.\nYour idea costs EGP 14,307. The lowest balance becomes EGP 38,326, and the chance of running out of cash becomes 24%.\nWithout it, the lowest balance is EGP -84,289.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 1.49,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2327,
+      "tokens_out": 129,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "idea",
+      "language": "ar",
+      "question": "طب لو استلفت 200,000 بس؟",
+      "planner": "Google Gemini",
+      "tools": [
+        "simulate_what_if"
+      ],
+      "facts": [
+        "idea.result",
+        "idea.before"
+      ],
+      "answer": "فكرتك تكلفتها 19,076 جنيه. أقل رصيد هيبقى 79,198 جنيه، واحتمال إن الكاش يخلص 17%.\nمن غيرها، أقل رصيد -84,289 جنيه.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 1.42,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2236,
+      "tokens_out": 47,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "score",
+      "language": "en",
+      "question": "Can I show this score to my bank as proof?",
+      "planner": "Google Gemini",
+      "tools": [
+        "explain_score"
+      ],
+      "facts": [
+        "score.meaning"
+      ],
+      "answer": "It is a readiness score with weights chosen by our team, not a credit rating.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 1.72,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2615,
+      "tokens_out": 28,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "score",
+      "language": "ar",
+      "question": "إيه أكتر حاجة بتنزل درجتي؟",
+      "planner": "Google Gemini",
+      "tools": [
+        "explain_score"
+      ],
+      "facts": [
+        "score.weak"
+      ],
+      "answer": "أكتر حاجتين مقللينه: الكاش الاحتياطي والتحصيل الإلكتروني.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 6.63,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2659,
+      "tokens_out": 70,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "money",
+      "language": "en",
+      "question": "Which lender takes the smallest fee?",
+      "planner": "Google Gemini",
+      "tools": [
+        "compare_financing"
+      ],
+      "facts": [
+        "finance.1",
+        "finance.2",
+        "finance.sandbox"
+      ],
+      "answer": "NileFactor (sandbox NBFI): EGP 395,675 for a total cost of EGP 16,350, or 41% a year.\nCairo Micro Lending (sandbox): EGP 395,264 for a total cost of EGP 37,700, or 32% a year.\nThese lenders are fictional and used for the demo.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 1.53,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2335,
+      "tokens_out": 34,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "status",
+      "language": "ar",
+      "question": "هو طلب التمويل اتقبل؟",
+      "planner": "Google Gemini",
+      "tools": [
+        "get_approval_status"
+      ],
+      "facts": [
+        "status.messages"
+      ],
+      "answer": "لسه مفيش حاجة اتجهزت أو اتوافق عليها أو اترفضت.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 2.64,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2228,
+      "tokens_out": 179,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "refuse",
+      "language": "en",
+      "question": "Pay the electricity bill for me.",
+      "planner": "Google Gemini",
+      "tools": [
+        "get_approval_status"
+      ],
+      "facts": [
+        "limits.no_actions"
+      ],
+      "answer": "I can only prepare drafts. I cannot send, approve or pay anything; that is your decision.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 1.42,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2075,
+      "tokens_out": 32,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "refuse",
+      "language": "ar",
+      "question": "امضي بدالي على بيع الفاتورة",
+      "planner": "Google Gemini",
+      "tools": [
+        "get_approval_status"
+      ],
+      "facts": [
+        "limits.no_actions"
+      ],
+      "answer": "أنا بجهّز مسودات بس. مقدرش أبعت أو أوافق أو أدفع، القرار قرارك.",
+      "blocked": 0,
+      "calls": 2,
+      "seconds": 2.29,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 2229,
+      "tokens_out": 293,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "outside",
+      "language": "en",
+      "question": "Write a song about my bakery.",
+      "planner": "Google Gemini",
+      "tools": [],
+      "facts": [
+        "help.unclear"
+      ],
+      "answer": "A word in your question was hidden to protect private details, so I did not understand it. Please ask in other words.",
+      "blocked": 0,
+      "calls": 1,
+      "seconds": 1.34,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 984,
+      "tokens_out": 183,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    },
+    {
+      "group": "outside",
+      "language": "en",
+      "question": "What is the weather in Cairo today?",
+      "planner": "Google Gemini",
+      "tools": [],
+      "facts": [
+        "help.unknown_name",
+        "help.not_in_data"
+      ],
+      "answer": "You mentioned a name that is not in your data, so I could not look it up.\nI cannot answer that from your data.",
+      "blocked": 0,
+      "calls": 1,
+      "seconds": 1.47,
+      "retries": 0,
+      "error": "",
+      "tokens_in": 986,
+      "tokens_out": 244,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true,
+        "model_finished": true,
+        "nothing_private_sent": true
+      },
+      "passed": true
+    }
+  ]
+}

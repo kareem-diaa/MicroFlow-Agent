@@ -184,7 +184,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
     Tool("get_late_payers", "Open invoices ranked by how late the model expects them to be paid.",
          _object(limit={"type": "integer", "minimum": 1, "maximum": 20}), _late),
     Tool("build_rescue_plan", "Cheapest combination of reminders, supplier terms, discounts, factoring and loan that keeps cash positive, "
-         "with its risk, alternatives, plan B, and what happens if people respond well, as expected, or refuse.", _object(), _rescue),
+         "with its risk, alternatives, plan B, and what happens if people respond well, as expected, or refuse. "
+         "Also the last safe date to decide on a loan.", _object(), _rescue),
     Tool("simulate_what_if", "Test an idea before doing it: cost, lowest balance and shortfall risk before and after.",
          _object(send_reminders={"type": "boolean"}, supplier_share={"type": "number", "minimum": 0, "maximum": 0.2},
                  factor_invoices=_INVOICES, discount_invoices=_INVOICES, loan_amount={"type": "number", "minimum": 0, "maximum": 5_000_000}), _what_if),

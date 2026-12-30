@@ -43,7 +43,7 @@ Each tool result becomes a set of facts, for example `plan.cost`: "The rescue pl
 - In a question, only words on an approved list pass (`vocabulary.py`). Everything else becomes `[name]` or `[word]`; phone, ID and account numbers, e-mails and links are masked.
 - Amounts, dates and percentages are sent, because the model needs them to choose.
 
-**Limit:** a name that is also an ordinary word can pass, for example "رمضان" or "كامل".
+**Limit:** a name that is also an ordinary word can pass, for example "رمضان" or "كامل". A test checks about 100 common names; four pass.
 
 ## Approval path
 
@@ -61,3 +61,23 @@ Messages go straight to the owner. Nothing real is sent: approved messages stay 
 ## Evaluation
 
 `python scripts/evaluate_agent.py` runs 24 questions (12 in Arabic), 14 attacks by a misbehaving scripted model, and one full mission. Results are in `evidence/agent_eval.json`. We wrote both the questions and the routes, so this shows that our code does what we intended, not how it does with questions we never thought of. With a key, `--live` runs the same set through the real model.
+
+### With a real model
+
+`python scripts/live_test.py` asks 60 natural questions, 30 in Egyptian Arabic and 30 in English. First run, 30 December 2026, Google Gemini 3.5 Flash Lite, synthetic data:
+
+| | Without a model | With the model |
+|---|---|---|
+| Passed | 29 of 60 | **53 of 60** |
+| Arabic / English | 16 / 13 of 30 | 25 / 28 of 30 |
+| Right tool | 35 of 60 | 56 of 60 |
+| Only facts written by our code, nothing drafted | 60 of 60 | 60 of 60 |
+| No customer name, invoice number or phone number sent | not needed | 60 of 60 |
+| Model time per question | none | 1.8 seconds (median) |
+| Tokens for all 60 | none | 168,664 in, 3,284 out |
+
+What went wrong: in 5 of the 7 failures our privacy filter hid the key word ("رسمي", "competitor") and the model guessed. In 2, the model did not know that the rescue plan holds the last safe date for a loan.
+
+We then allowed more ordinary words, told the model to say when a hidden word makes a question unclear, and described the tool better. **The 53 of 60 stays our reported result**, because the same questions cannot judge a fix that was made for them. `--second` asks 20 other questions, written before the fix.
+
+This was not run on Huawei Cloud MaaS. The code supports it with a key.

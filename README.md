@@ -81,6 +81,7 @@ python scripts/check_llm.py
 python -m pytest -q                    # tests
 python scripts/evaluate_agent.py       # 24 questions, 14 attacks, 1 full mission
 python scripts/run_sandbox_demo.py     # full run and 15 security tests, saved in evidence/
+python scripts/live_test.py            # 60 natural questions to a real model; needs a key, results in evidence/live_test.json
 ```
 
 ## Repository

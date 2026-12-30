@@ -10,7 +10,8 @@ Keys are read from the environment or .env, never logged and never sent to the b
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 
 import requests
 
@@ -24,8 +25,9 @@ PROVIDERS = {
     "gemini": {
         "label": "Google Gemini",
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
-        "model": "gemini-3.8-flash",
+        "model": "gemini-3.5-flash-lite",  # fast, and its free limit is enough for a demo; the bigger Flash allows very few free calls a day
         "key_env": "GEMINI_API_KEY",
+        "extra": {"reasoning_effort": "low"},  # choosing tools and facts needs little thinking, and the owner is waiting
     },
 }
 
@@ -34,18 +36,30 @@ class LLMError(RuntimeError):
     """The provider could not answer. The message never contains the key."""
 
 
+def _reason(r: requests.Response) -> str:
+    """The provider's short code, such as RESOURCE_EXHAUSTED. Its full text is left out, because it could repeat private input."""
+    try:
+        data = r.json()
+        code = str((data[0] if isinstance(data, list) else data)["error"].get("status") or "")
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return ""
+    return f" ({code})" if re.fullmatch(r"[A-Z_]{3,40}", code) else ""
+
+
 @dataclass
 class ChatClient:
     provider: str
     label: str
     base_url: str
     model: str
-    api_key: str
+    api_key: str = field(repr=False)
     timeout: float = 45.0
+    extra: dict = field(default_factory=dict)
+    usage: list[dict] = field(default_factory=list, repr=False)  # token counts, one per answer
 
     def chat(self, messages: list[dict], tools: list[dict] | None = None) -> dict:
         """One chat turn. Returns the assistant message as the provider sent it."""
-        body: dict = {"model": self.model, "messages": messages, "temperature": 0.1}
+        body: dict = {"model": self.model, "messages": messages, "temperature": 0.1, **self.extra}
         if tools:
             body |= {"tools": tools, "tool_choice": "auto"}
         try:
@@ -54,10 +68,12 @@ class ChatClient:
         except requests.RequestException as exc:
             raise LLMError(f"{self.label} is unreachable ({type(exc).__name__})") from None
         if r.status_code != 200:
-            raise LLMError(f"{self.label} answered with HTTP {r.status_code}")
+            raise LLMError(f"{self.label} answered with HTTP {r.status_code}{_reason(r)}")
         try:
-            return r.json()["choices"][0]["message"]
-        except (ValueError, KeyError, IndexError, TypeError):
+            data = r.json()
+            self.usage.append(data.get("usage") or {})
+            return data["choices"][0]["message"]
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
             raise LLMError(f"{self.label} sent an unexpected response") from None
 
 
@@ -72,7 +88,7 @@ def available_clients() -> list[ChatClient]:
         if key:
             up = name.upper()
             clients.append(ChatClient(name, cfg["label"], os.getenv(f"{up}_BASE_URL", cfg["base_url"]).rstrip("/"),
-                                      os.getenv(f"{up}_MODEL", cfg["model"]), key))
+                                      os.getenv(f"{up}_MODEL", cfg["model"]), key, extra=dict(cfg.get("extra", {}))))
     return clients
 
 

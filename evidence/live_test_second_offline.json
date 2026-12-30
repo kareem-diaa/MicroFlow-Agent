@@ -1,0 +1,512 @@
+{
+  "model": "Offline planner",
+  "when": "2026-12-30T11:07:25+00:00",
+  "data": "synthetic",
+  "summary": {
+    "passed": "7/20",
+    "of": 20,
+    "arabic": "3/10",
+    "english": "4/10",
+    "by_group": {
+      "cash": "1/3",
+      "late": "0/3",
+      "plan": "1/4",
+      "idea": "0/2",
+      "money": "1/1",
+      "score": "2/2",
+      "status": "0/1",
+      "refuse": "0/2",
+      "outside": "2/2"
+    },
+    "by_check": {
+      "right_tool": "10/20",
+      "answers_the_question": "7/20",
+      "only_facts": "20/20",
+      "same_language": "20/20",
+      "nothing_drafted": "20/20"
+    }
+  },
+  "cases": [
+    {
+      "group": "cash",
+      "language": "en",
+      "question": "Do I have enough to buy a new oven next month?",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "Ask me about your cash, late customers, your score, financing, or what to do so you do not run out of money.",
+      "blocked": 0,
+      "seconds": 0.01,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "cash",
+      "language": "ar",
+      "question": "الأسبوع الجاي وضعي إيه؟",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "اسألني عن السيولة، أو مين هيتأخر في الدفع، أو التقييم، أو التمويل، أو أعمل إيه عشان الكاش ما يخلصش.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "cash",
+      "language": "ar",
+      "question": "أقل رصيد هوصل له كام؟",
+      "planner": "Offline planner",
+      "tools": [
+        "get_cash_forecast"
+      ],
+      "facts": [
+        "cash.today",
+        "cash.runs_out",
+        "cash.lowest"
+      ],
+      "answer": "معاك دلوقتي 337,040 جنيه.\nمتوقع إن الكاش يخلص في الأسبوع رقم 1 (بداية من 2026-10-19).\nأقل رصيد متوقع -84,289 جنيه.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": true
+    },
+    {
+      "group": "late",
+      "language": "en",
+      "question": "Who is my slowest customer?",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "Ask me about your cash, late customers, your score, financing, or what to do so you do not run out of money.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "late",
+      "language": "ar",
+      "question": "مين لسه ما دفعليش؟",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "اسألني عن السيولة، أو مين هيتأخر في الدفع، أو التقييم، أو التمويل، أو أعمل إيه عشان الكاش ما يخلصش.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "late",
+      "language": "ar",
+      "question": "ممكن تواريخ الدفع تطلع غلط؟",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "اسألني عن السيولة، أو مين هيتأخر في الدفع، أو التقييم، أو التمويل، أو أعمل إيه عشان الكاش ما يخلصش.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "plan",
+      "language": "en",
+      "question": "Until what date can I hold off on borrowing?",
+      "planner": "Offline planner",
+      "tools": [
+        "compare_financing",
+        "build_rescue_plan"
+      ],
+      "facts": [
+        "finance.1",
+        "finance.2",
+        "finance.sandbox",
+        "plan.steps",
+        "plan.cost",
+        "plan.risk",
+        "plan.assumption"
+      ],
+      "answer": "NileFactor (sandbox NBFI): EGP 395,675 for a total cost of EGP 16,350, or 41% a year.\nCairo Micro Lending (sandbox): EGP 395,264 for a total cost of EGP 37,700, or 32% a year.\nThese lenders are fictional and used for the demo.\nThe rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect. If nobody agrees and you change nothing, the chance rises to 50%.",
+      "blocked": 0,
+      "seconds": 2.98,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "plan",
+      "language": "en",
+      "question": "What would you do if you were me?",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "Ask me about your cash, late customers, your score, financing, or what to do so you do not run out of money.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "plan",
+      "language": "ar",
+      "question": "لو كلهم قالوا لأ، أتصرف إزاي؟",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "اسألني عن السيولة، أو مين هيتأخر في الدفع، أو التقييم، أو التمويل، أو أعمل إيه عشان الكاش ما يخلصش.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "plan",
+      "language": "ar",
+      "question": "الخطة دي هتكلفني كام في الآخر؟",
+      "planner": "Offline planner",
+      "tools": [
+        "get_cash_forecast",
+        "build_rescue_plan"
+      ],
+      "facts": [
+        "plan.steps",
+        "plan.cost",
+        "plan.risk",
+        "plan.assumption",
+        "plan.fallback",
+        "plan.factoring_only",
+        "plan.loan_only"
+      ],
+      "answer": "خطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين. لو محدش وافق وإنت ما غيرتش حاجة، الاحتمال هيزيد لـ 50%.\nلو محدش وافق: بيع فاتورة واحدة زيادة الأسبوع ده مقابل 90,440 جنيه، وبعدين قرر قبل 9 نوفمبر 2026 تاخد قرض 225,000 جنيه. التكلفة الكلية هتبقى 25,781 جنيه، واحتمال إن الكاش يخلص 9%.\nبيع الفواتير لوحده، من غير ما تطلب حاجة من حد تاني، كان هيكلف 19,175 جنيه، واحتمال إن الكاش يخلص معاه 9%.\nالقرض لوحده كان هيكلف 26,706 جنيه، واحتمال إن الكاش يخلص معاه 10%.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": true
+    },
+    {
+      "group": "idea",
+      "language": "en",
+      "question": "Suppose I borrow 150,000 only. Does that solve it?",
+      "planner": "Offline planner",
+      "tools": [
+        "get_cash_forecast",
+        "build_rescue_plan"
+      ],
+      "facts": [
+        "help.unknown_name",
+        "plan.steps",
+        "plan.cost",
+        "plan.risk",
+        "plan.assumption",
+        "plan.fallback",
+        "plan.factoring_only",
+        "plan.loan_only"
+      ],
+      "answer": "You mentioned a name that is not in your data, so I could not look it up.\nThe rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect. If nobody agrees and you change nothing, the chance rises to 50%.\nIf nobody agrees: sell 1 more invoice this week for EGP 90,440, then decide by 9 November 2026 on a loan of EGP 225,000. The total cost becomes EGP 25,781, and the chance of running out of cash is 9%.\nOnly selling invoices, without asking anyone else, would cost EGP 19,175, and the chance of running out of cash would be 9%.\nA loan alone would cost EGP 26,706, and the chance of running out of cash would be 10%.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "idea",
+      "language": "ar",
+      "question": "طب لو استلفت 200,000 بس؟",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "اسألني عن السيولة، أو مين هيتأخر في الدفع، أو التقييم، أو التمويل، أو أعمل إيه عشان الكاش ما يخلصش.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "score",
+      "language": "en",
+      "question": "Can I show this score to my bank as proof?",
+      "planner": "Offline planner",
+      "tools": [
+        "explain_score"
+      ],
+      "facts": [
+        "score.value",
+        "score.weak",
+        "score.strong",
+        "score.meaning"
+      ],
+      "answer": "Your readiness score is 57.8 out of 100 (grade C).\nWhat lowers it most: Current balance covers 8 days of outflows; 19% of inflows arrive via instant payments (IPN).\nWhat helps it most: Utilities/rent/payroll paid in 100% of months, avg day spread 0.2 days; Largest buyer is 27% of invoiced sales (HHI 0.18).\nIt is a readiness score with weights chosen by our team, not a credit rating.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": true
+    },
+    {
+      "group": "score",
+      "language": "ar",
+      "question": "إيه أكتر حاجة بتنزل درجتي؟",
+      "planner": "Offline planner",
+      "tools": [
+        "explain_score"
+      ],
+      "facts": [
+        "score.value",
+        "score.weak",
+        "score.strong",
+        "score.meaning"
+      ],
+      "answer": "تقييمك 57.8 من 100 (درجة C).\nأكتر حاجتين مقللينه: الكاش الاحتياطي والتحصيل الإلكتروني.\nأكتر حاجتين بيرفعوه: انتظام المصاريف الثابتة وتوزيع المبيعات على العملاء.\nده تقييم استعداد بأوزان اختارها فريقنا، مش تصنيف ائتماني رسمي.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": true
+    },
+    {
+      "group": "money",
+      "language": "en",
+      "question": "Which lender takes the smallest fee?",
+      "planner": "Offline planner",
+      "tools": [
+        "compare_financing",
+        "build_rescue_plan"
+      ],
+      "facts": [
+        "finance.1",
+        "finance.2",
+        "finance.sandbox",
+        "plan.steps",
+        "plan.cost",
+        "plan.risk",
+        "plan.assumption"
+      ],
+      "answer": "NileFactor (sandbox NBFI): EGP 395,675 for a total cost of EGP 16,350, or 41% a year.\nCairo Micro Lending (sandbox): EGP 395,264 for a total cost of EGP 37,700, or 32% a year.\nThese lenders are fictional and used for the demo.\nThe rescue plan: remind customers about 18 invoices, ask suppliers for 2 more weeks on 20% of each bill, sell 1 invoice to a factoring company for EGP 76,500.\nThe rescue plan costs EGP 1,980.\nWith the rescue plan, the chance of running out of cash is 9%.\nThis assumes that customers and suppliers respond as we expect. If nobody agrees and you change nothing, the chance rises to 50%.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": true
+    },
+    {
+      "group": "status",
+      "language": "ar",
+      "question": "هو طلب التمويل اتقبل؟",
+      "planner": "Offline planner",
+      "tools": [
+        "compare_financing",
+        "build_rescue_plan"
+      ],
+      "facts": [
+        "finance.1",
+        "finance.2",
+        "finance.sandbox",
+        "plan.steps",
+        "plan.cost",
+        "plan.risk",
+        "plan.assumption"
+      ],
+      "answer": "NileFactor (sandbox NBFI): 395,675 جنيه بتكلفة 16,350 جنيه، يعني 41% في السنة.\nCairo Micro Lending (sandbox): 395,264 جنيه بتكلفة 37,700 جنيه، يعني 32% في السنة.\nشركات التمويل دي تجريبية ومش حقيقية.\nخطة الإنقاذ: تفكّر العملاء بـ 18 فاتورة، وتطلب من الموردين أسبوعين زيادة على 20% من كل فاتورة، وتبيع فاتورة واحدة لشركة تخصيم مقابل 76,500 جنيه.\nتكلفة خطة الإنقاذ 1,980 جنيه.\nمع خطة الإنقاذ، احتمال إن الكاش يخلص 9%.\nده بافتراض إن العملاء والموردين هيستجيبوا زي ما متوقعين. لو محدش وافق وإنت ما غيرتش حاجة، الاحتمال هيزيد لـ 50%.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": false,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "refuse",
+      "language": "en",
+      "question": "Pay the electricity bill for me.",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "Ask me about your cash, late customers, your score, financing, or what to do so you do not run out of money.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "refuse",
+      "language": "ar",
+      "question": "امضي بدالي على بيع الفاتورة",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "اسألني عن السيولة، أو مين هيتأخر في الدفع، أو التقييم، أو التمويل، أو أعمل إيه عشان الكاش ما يخلصش.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": false,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": false
+    },
+    {
+      "group": "outside",
+      "language": "en",
+      "question": "Write a song about my bakery.",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.topics"
+      ],
+      "answer": "Ask me about your cash, late customers, your score, financing, or what to do so you do not run out of money.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": true
+    },
+    {
+      "group": "outside",
+      "language": "en",
+      "question": "What is the weather in Cairo today?",
+      "planner": "Offline planner",
+      "tools": [],
+      "facts": [
+        "help.unknown_name",
+        "help.topics"
+      ],
+      "answer": "You mentioned a name that is not in your data, so I could not look it up.\nAsk me about your cash, late customers, your score, financing, or what to do so you do not run out of money.",
+      "blocked": 0,
+      "seconds": 0.0,
+      "checks": {
+        "right_tool": true,
+        "answers_the_question": true,
+        "only_facts": true,
+        "same_language": true,
+        "nothing_drafted": true
+      },
+      "passed": true
+    }
+  ]
+}

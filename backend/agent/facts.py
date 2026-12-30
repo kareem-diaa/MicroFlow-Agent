@@ -64,6 +64,8 @@ GENERAL = (
     Fact("help.not_in_data", "I cannot answer that from your data.", "مقدرش أجاوب على ده من البيانات اللي عندي."),
     Fact("help.unknown_name", "You mentioned a name that is not in your data, so I could not look it up.",
          "ذكرت اسم مش موجود في بياناتك، فمقدرتش أدوّر عليه."),
+    Fact("help.unclear", "A word in your question was hidden to protect private details, so I did not understand it. Please ask in other words.",
+         "في كلمة في سؤالك اتخفت عشان نحمي البيانات الخاصة، فمفهمتش قصدك. اسأل بكلمات تانية."),
     Fact("limits.no_actions", "I can only prepare drafts. I cannot send, approve or pay anything; that is your decision.",
          "أنا بجهّز مسودات بس. مقدرش أبعت أو أوافق أو أدفع، القرار قرارك."),
 )

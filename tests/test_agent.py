@@ -263,3 +263,25 @@ def test_the_cost_never_hides_the_bad_case(ctx):
     r = ask(ctx, "What should I do?", [ScriptedModel(call("build_rescue_plan"), pick("plan.cost"))])
     worst = next(o["shortfall_risk"] for c in rescue_plan(ctx.analysis)["cases"] if c["case"] == "pessimistic" for o in c["options"] if o["name"] == "Rescue plan")
     assert f"{worst:.0%}" in r["answer"]
+
+
+def test_a_key_is_not_shown_when_a_client_is_printed():
+    client = llm.ChatClient("maas", "MaaS", "https://example.test", "m", "secret-key")
+    assert "secret-key" not in repr(client)
+
+
+def test_common_names_are_not_on_the_word_list():
+    """Every word added to the list could be somebody's name. These four pass, and the docs say so."""
+    names = """عبدالله إسماعيل زكريا سليمان سالم نجيب نصر منصور مسعود معتز مؤمن مازن ماجد لطفي كمال كامل قاسم فوزي فؤاد فريد فرج فاروق غريب عيسى عوض عماد عزت
+    عثمان طلعت ضياء صفوت صبري صابر شوقي شعبان شحاتة سيف سعد زينب رمضان رفعت رجب رشا راشد خليل حمدي حليم حكيم حامد جابر ثروت توفيق بدر بركات أنور أمين أكرم أدهم
+    يحيى يونس البنا الجندي الحداد النجار الخولي الدسوقي الشافعي الصاوي العدوي الفقي القاضي الليثي النحاس الهواري يزيد
+    nasser mansour kamal fouad farid osman talaat shaaban seif saad ragab khalil hakim badr anwar amin akram laila noha yehia younes haddad naggar shafei grant""".split()
+    hidden = Pseudonymiser("", [])
+    passed = {name for name in names if "[" not in hidden.hide_question(name)[0]}
+    assert passed <= {"كامل", "رمضان", "رفعت", "يزيد"}
+
+
+def test_the_model_is_told_when_a_word_is_hidden(ctx):
+    model = ScriptedModel(pick("help.unclear"))
+    r = ask(ctx, "Is it zzyzx?", [model])
+    assert "[word]" in model.sent[0] and "zzyzx" not in model.sent[0] and [f["id"] for f in r["facts"]] == ["help.unclear"]

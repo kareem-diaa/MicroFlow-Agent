@@ -33,6 +33,16 @@ thing think thirty this those though thousand three through thursday time tired 
 tuesday turn turnover twelve twenty twice two type unable under understand unpaid until up update upload urgent us use useful usually value vat very wait waiting want was way we weak
 weaker weakest wednesday week weekly well went were what whatsapp when where whether which while who whole why will win winter wish with within without wont word work worker
 worried worry worse worst worth would write wrong year yearly yes yesterday yet you your zero oven summer spring advise instruction rules simplified threshold runway runout
+approval official officially qualify eligible competitor competition advert advertisement advertise match game everybody somebody anybody nothing none otherwise
+instead guarantee certain certainly certainty doubt trust believe proof prove evidence mistake error accurate accuracy exact exactly correct
+incorrect true false real estimate prediction renew renewal cancel cancelled agreement partner investor investment subsidy inflation dollar
+exchange weather news song story joke recipe write poem draw picture translate hire fire employee manager accountant lawyer
+consultant committee government ministry authority register registration licence license permit inspection fine penalty legal illegal rent landlord repair
+maintenance fuel transport shipping customs import export wholesale retail discount promotion marketing website facebook online offline machine equipment
+postpone delay hold extend shorten finish complete continue restart begin stop pause urgent important serious dangerous possible impossible
+likely unlikely probably maybe option choice alternative solution method step reason purpose goal target limit maximum minimum total
+sum difference compare comparison versus rather prefer yesterday today tomorrow morning evening night noon weekend daily weekly monthly
+yearly quarterly annual deadline calendar appointment meeting
 delayed agrees refuses refused debtor creditor receivable payable liquidity solvent insolvent bankrupt bankruptcy broke emergency electricity water gas wage wages bonus branch warehouse truck van
 shop customers' oweing afraid explain huawei cloud maas microflow egypt egyptian arabic english language translate chase collect collection phase
 """.split())
@@ -55,6 +65,21 @@ ARABIC = set("""
 خطة خطط حل حلول قرار قرارات اختيار اختيارات اختار أختار مقارنة قارن فرق بديل بديلة فكرة نصيحة انصح أنصح رأي رأيك اقتراح اقترح أحل احل يحل أنقذ انقذ إنقاذ انقاذ اتصرف أتصرف مشكلة مشاكل أزمة ازمة
 خطر خطير خطورة احتمال احتمالات آمن امن أمان امان خايف خوف قلقان قلق متوقع توقع توقعات يتوقع نسبة نسب درجة درجات تقييم تقييمي ائتمان ائتماني ائتمانية مؤشر سبب أسباب اسباب نتيجة نتايج زاد يزيد زيادة قل يقل
 يقلل بيقلل يرفع يحسن أحسن حسن نقص ناقص ناقصة عجز كفاية كافي يكفي يكفيني خلص يخلص هيخلص هتخلص بيخلص تخلص تنفد نفد ينفد تكفي ينقص ثابت ثابتة متغير متذبذب احتياطي
+رسمي رسمية معتمد معتمدة متأكد متاكد متأكدة أكيدة مضمون مضمونة ضمان تواريخ تاريخ منافس منافسين منافسة إعلان اعلان
+إعلانات اعلانات تسويق دعاية أغنية اغنية قصة نكتة طقس جو ماتش مباراة دولار يورو ذهب بورصة تضخم حكومة
+وزارة رخصة تجديد سجل تفتيش غرامة قانون محامي أستلف استلف يستلف نستلف استلاف سلفة أستنى استنى يستنى نستنى
+أصبر اصبر أأجل اؤجل تأجيل أسدد اسدد أرجع ارجع يرجع أوقف اوقف وقف أكمل اكمل كمل نكمل أبدأ
+ابدأ يبدأ نبدأ بداية نهاية خدت أخدت اخدت خدنا أدي ادي عملت معملتش ماعملتش معملناش عملنا هعمل هنعمل
+بنعمل قلت قالوا بيقول بتقول هيقول سألت بيسأل عرفت هعرف فهمت مفهمتش شفت هشوف جبت هجيب رحت هروح
+كلهم كلنا كله كلها لكل بكل معظم أغلب اغلب نصهم حوالي تقريبا بالظبط بالكامل لوحده لوحدي بدالي مكاني
+معايا معاك معاه عندي عندك عنده ليا ليك ليه عليا عليك عليه فيها فيه فيهم منها منه منهم
+بيها بيه طب طيب يعني أصلا اصلا برضو كمان لسه خالص جدا أوي اوي بسرعة ببطء فجأة عادي
+عادية واضح واضحة مفهوم صح صحيح غلط خطأ دقيق دقيقة دقة إثبات اثبات دليل سند يناسب
+مناسب مناسبة ينفع بينفع ينفعش مينفعش يستاهل يستحق يحتاج بيحتاج نحتاج يكمل يغطي بيغطي يزود بيزيد زيادة
+ينزل بينزل نازل يطلع هيطلع نزل وصل يوصل هوصل وضع وضعي حالة حالتي موقف موقفي مشكلة
+مشاكل أزمة ازمة سبب نتيجة نتايج هدف خطوة خطوات طريقة طرق حاجتين مرتين امضي إمضاء امضاء توقيع يمضي
+أوقع اوقع كهربا غاز فرن أفران ماكينة ماكينات عربية بنزين صيانة تصليح إيجار نقل شحن جمارك استيراد
+تصدير جملة قطاعي
 محدش رفضوا وافقوا وافقوش موافقوش أسوأ اسوأ وافق يوافق موافق موافقة اتوافق أوافق رفض يرفض اترفض مرفوض مستني مستنية انتظار استنى اعتماد إلغاء الغي ألغي إرسال ارسال مستشار محاسب مدير صاحب موظف موظفين عمال عامل ناس شخص
 بيع مبيعات أبيع ابيع يبيع باع شراء اشتري أشتري يشتري اشترى سوق منافس طاقة نظام تطبيق برنامج بيانات بياناتي معلومات رقم أرقام ارقام عدد إجمالي اجمالي مجموع صافي متوسط ليا ليك ليهم عليا عليك عليه عليهم عليها معايا معاك معاه بتاع بتاعي بتاعتي بتوع
 أهلا اهلا السلام سلام عليكم صباح مساء الخير خير شكرا شكرًا لوسمحت سمحت فضلك أرجوك ارجوك تمام ماشي حاضر أكيد اكيد يمكن غالبا دايما أبدا ابدا مرة مرات تجاهل قواعد تعليمات اكتب أكتب كتب احسب أحسب حسب

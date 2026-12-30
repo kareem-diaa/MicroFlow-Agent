@@ -72,7 +72,8 @@ if "token" not in st.session_state:  # without this, visitors on a small screen 
                              + design.lead("اختار حساب من القايمة اللي على الشمال، وبعدين سجّل الدخول."), "ar"), unsafe_allow_html=True)
     st.markdown(design.block(design.sub("MicroFlow tells a small business that cash will run out, weeks before it happens, and prepares the cheapest way out."), "en"),
                 unsafe_allow_html=True)
-    st.info("Sign in from the menu on the left. On a small screen, open it with the » button at the top. In the demo, the password is already filled in.")
+    st.markdown(design.block(design.lead("Sign in from the menu on the left. On a small screen, open it with the » button at the top. In the demo, the password is already filled in."), "en"),
+                unsafe_allow_html=True)
 
 with st.sidebar:
     st.markdown(design.brand("en"), unsafe_allow_html=True)
@@ -210,9 +211,9 @@ wanted = st.session_state.pop("goto", None) or st.session_state.get("page")
 st.session_state["page"] = wanted if wanted in PAGES else PAGES[0]
 to_decide = screens.mine(actions, applications, perms)
 st.markdown(design.block(f"<b>{design.esc(biz_name)}</b>", LANG), unsafe_allow_html=True)
+LABELS = {p: w(p) + (f" ({to_decide})" if p == "approvals" and to_decide else "") for p in PAGES}
 with st.container(key="nav_ar" if LANG == "ar" else "nav"):
-    page = st.radio(w("pages"), PAGES, format_func=lambda p: w(p) + (f" ({to_decide})" if p == "approvals" and to_decide else ""),
-                    horizontal=True, label_visibility="collapsed", key="page")
+    page = st.radio(w("pages"), PAGES, format_func=LABELS.get, horizontal=True, label_visibility="collapsed", key="page")
 if page == "more":
     if "goto_more" in st.session_state:
         st.session_state["more_page"] = st.session_state.pop("goto_more")
@@ -249,8 +250,8 @@ if page == "data":
                 else:
                     n = data.get("invoices_added", data.get("transactions_added", 0))
                     st.success(f"{data['connector_name']}: {n} new records")
-                    for w in data["warnings"]:
-                        st.warning(w)
+                    for warning in data["warnings"]:
+                        st.warning(warning)
         with c2:
             st.subheader("Bank statement")
             st.caption("PDF or CSV statement, or receipt notes in Arabic or English.")
@@ -368,13 +369,13 @@ if page == "plan":
             st.caption(f"Risk is the chance of running out of cash within {len(rp['weeks'])} weeks. Our limit is {pct(rp['risk_target'])}. "
                        "Selling invoices or taking a loan does not depend on customers or suppliers saying yes, so that risk stays the same.")
             st.markdown("#### Try your own idea")
-            w = st.columns(4)
+            fields = st.columns(4)
             body = {
-                "send_reminders": w[0].checkbox("Send reminders", value=True),
-                "supplier_share": w[1].slider("Supplier bills paid 2 weeks later (%)", 0, 20, 10, 5) / 100,
-                "factor_invoices": w[2].multiselect("Invoices to factor", next((a["invoice_numbers"] for a in rp["actions"] if a["type"] == "factor_invoices"), [])
+                "send_reminders": fields[0].checkbox("Send reminders", value=True),
+                "supplier_share": fields[1].slider("Supplier bills paid 2 weeks later (%)", 0, 20, 10, 5) / 100,
+                "factor_invoices": fields[2].multiselect("Invoices to factor", next((a["invoice_numbers"] for a in rp["actions"] if a["type"] == "factor_invoices"), [])
                                                     + [i for a in rp.get("plan_b", {}).get("actions", []) if a["type"] == "factor_invoices" for i in a["invoice_numbers"]]),
-                "loan_amount": float(w[3].number_input("Loan (EGP)", 0, 400_000, 0, 10_000)),
+                "loan_amount": float(fields[3].number_input("Loan (EGP)", 0, 400_000, 0, 10_000)),
             }
             body["factor_invoices"] = list(dict.fromkeys(body["factor_invoices"]))
             trial, err = call("POST", "/api/what-if", params=P, json=body)
