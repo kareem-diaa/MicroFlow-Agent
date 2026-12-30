@@ -4,6 +4,7 @@ __pycache__/
 .ruff_cache/
 *.db
 .dev_master_key
+.dev_jwt_secret
 .env
 /archive/
 evidence/agent_eval_live.json

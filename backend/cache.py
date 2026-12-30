@@ -2,16 +2,17 @@
 
 Analysis results contain decrypted financial values. The in-memory default never leaves the process. Values that
 go to Redis are sealed with AES-256-GCM first: Redis only ever holds ciphertext, and a value that was changed in
-Redis fails authentication before it is unpickled.
+Redis fails authentication. Values are stored as JSON, so reading one can never run code.
 """
 from __future__ import annotations
 
 import hashlib
 import hmac
-import pickle
+import json
 import secrets
 import threading
 import time
+from datetime import date, datetime
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -19,16 +20,36 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from .config import MASTER_KEY, REDIS_URL
 
 TTL_SECONDS = 300
-_CACHE_KEY = hmac.new(MASTER_KEY, b"microflow-cache-v1", hashlib.sha256).digest()
+_CACHE_KEY = hmac.new(MASTER_KEY, b"microflow-cache-v2", hashlib.sha256).digest()
+
+
+def _encode(value: object) -> object:
+    """JSON for the few types that an analysis holds besides the basic ones."""
+    if isinstance(value, datetime):
+        return {"$datetime": value.isoformat()}
+    if isinstance(value, date):
+        return {"$date": value.isoformat()}
+    if hasattr(value, "item"):  # numpy numbers
+        return value.item()
+    raise TypeError(f"Cannot cache a {type(value).__name__}")
+
+
+def _decode(obj: dict) -> object:
+    if len(obj) == 1:
+        if "$date" in obj:
+            return date.fromisoformat(obj["$date"])
+        if "$datetime" in obj:
+            return datetime.fromisoformat(obj["$datetime"])
+    return obj
 
 
 def seal(name: str, value: object) -> bytes:
     nonce = secrets.token_bytes(12)
-    return nonce + AESGCM(_CACHE_KEY).encrypt(nonce, pickle.dumps(value), name.encode())
+    return nonce + AESGCM(_CACHE_KEY).encrypt(nonce, json.dumps(value, default=_encode).encode(), name.encode())
 
 
 def unseal(name: str, blob: bytes) -> object:
-    return pickle.loads(AESGCM(_CACHE_KEY).decrypt(blob[:12], blob[12:], name.encode()))  # noqa: S301 - authenticated above
+    return json.loads(AESGCM(_CACHE_KEY).decrypt(blob[:12], blob[12:], name.encode()), object_hook=_decode)
 
 
 class _MemoryCache:

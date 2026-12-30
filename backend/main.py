@@ -249,7 +249,7 @@ async def _read_upload(file: UploadFile) -> bytes:
 # ---------------------------------------------------------------------------
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "model": ai_engine.model_metrics()["version"], "time": datetime.now(timezone.utc).isoformat()}
+    return {"status": "ok", "demo_users": SEED_DEMO_USERS, "model": ai_engine.model_metrics()["version"], "time": datetime.now(timezone.utc).isoformat()}
 
 
 @app.post("/api/auth/login")
@@ -596,6 +596,19 @@ def _save_message_draft(db: Session, user: User, bid: int, draft: dict) -> dict:
     return {"action_id": row.id, "kind": row.kind, "status": row.status, "reused": False}
 
 
+def approval_counts(db: Session, business_id: int) -> dict[str, int]:
+    """Decisions as the database has them. The agent may say "approved" only from these numbers."""
+    messages = list(db.execute(select(AgentAction.status).where(AgentAction.business_id == business_id)).scalars())
+    financing = list(db.execute(select(FinancingApplication.status).where(FinancingApplication.business_id == business_id)).scalars())
+    return {
+        "messages_waiting": messages.count("pending_owner_approval"), "messages_approved": messages.count("sent_to_sandbox_outbox"),
+        "messages_rejected": messages.count("rejected_by_owner"), "financing_waiting_advisor": financing.count("pending_advisor_review"),
+        "financing_waiting_owner": financing.count("pending_owner_approval"),
+        "financing_approved": financing.count("submitted_approved"),
+        "financing_rejected": sum(s.startswith("rejected") or s == "submitted_declined" for s in financing),
+    }
+
+
 @app.post("/api/agent/run")
 def agent_run(business_id: int | None = Query(None), language: str = Query("ar", pattern="^(ar|en)$"),
               user: User = Depends(require("agent:run")), db: Session = Depends(get_db)):
@@ -729,12 +742,12 @@ def reject_application(application_id: int, user: User = Depends(require("financ
 def agent_ask(body: AskIn, user: User = Depends(require("agent:ask")), db: Session = Depends(get_db)):
     bid = resolve_business(user, body.business_id)
     analysis = analyse(db, bid)
-    result = orchestrator.ask(AgentContext(analysis, db.get(Business, bid).name), body.question)
+    result = orchestrator.ask(AgentContext(analysis, db.get(Business, bid).name, status=approval_counts(db, bid)), body.question)
     if "rescue" in analysis:
         cache.set(f"analysis:{bid}", analysis)
     audit(db, "agent.question", _actor(user), user.role, bid,
           {"planner": result["planner"], "intent": result["intent"], "tools": [t["tool"] for t in result["trace"]], "blocked": len(result["blocked"]),
-           "question_sha256": hashlib.sha256(body.question.encode()).hexdigest()})
+           "facts": [f["id"] for f in result["facts"]], "hidden": result["hidden"], "question_sha256": hashlib.sha256(body.question.encode()).hexdigest()})
     return _json_safe(result)
 
 

@@ -1,4 +1,5 @@
 .dev_master_key
+.dev_jwt_secret
 *.db
 .env
 __pycache__

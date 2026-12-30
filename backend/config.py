@@ -27,10 +27,30 @@ MODEL_DIR.mkdir(exist_ok=True)
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'microflow.db'}")
 REDIS_URL = os.getenv("REDIS_URL", "")  # optional; in-memory cache is used when empty
 
+# "local" is for a laptop and the public demo with synthetic data. Anything else is treated as a real deployment:
+# every secret must be given, and there are no demo users unless they are asked for.
+ENVIRONMENT = os.getenv("MICROFLOW_ENV", "local").strip().lower() or "local"
+IS_LOCAL = ENVIRONMENT == "local"
+
 # --- Secrets -----------------------------------------------------------------
 # On Huawei Cloud the master key is unwrapped once at start-up by DEW (KMS), see backend/cloud/keys.py.
 # For the local demo we generate a development key and warn loudly.
 from .cloud.keys import cloud_master_key  # noqa: E402
+
+
+def _dev_secret(name: str) -> bytes:
+    """32 random bytes, created once per machine and kept in a file that git ignores. Local mode only."""
+    path = BASE_DIR / name
+    if path.exists():
+        return base64.b64decode(path.read_text().strip())
+    value = secrets.token_bytes(32)
+    path.write_text(base64.b64encode(value).decode())
+    try:
+        path.chmod(0o600)
+    except OSError:
+        pass
+    return value
+
 
 _master = os.getenv("MICROFLOW_MASTER_KEY")
 _cloud_key = cloud_master_key()
@@ -40,24 +60,24 @@ elif _master:
     MASTER_KEY = base64.b64decode(_master)
     if len(MASTER_KEY) != 32:
         raise RuntimeError("MICROFLOW_MASTER_KEY must be 32 bytes, base64-encoded")
+elif not IS_LOCAL:
+    raise RuntimeError("Set MICROFLOW_MASTER_KEY or MICROFLOW_MASTER_KEY_CIPHERTEXT: a deployment cannot use a development key")
 else:
-    _key_file = BASE_DIR / ".dev_master_key"
-    if _key_file.exists():
-        MASTER_KEY = base64.b64decode(_key_file.read_text().strip())
-    else:
-        MASTER_KEY = secrets.token_bytes(32)
-        _key_file.write_text(base64.b64encode(MASTER_KEY).decode())
-        try:
-            _key_file.chmod(0o600)
-        except OSError:
-            pass
+    MASTER_KEY = _dev_secret(".dev_master_key")
     warnings.warn(
         "MICROFLOW_MASTER_KEY not set: using a local development key file. "
         "Never use this mode in production.",
         stacklevel=1,
     )
 
-JWT_SECRET = os.getenv("MICROFLOW_JWT_SECRET") or base64.b64encode(MASTER_KEY[::-1]).decode()
+# Signs the login tokens. It must be independent of the master key, so that one leaked secret does not open the other door.
+JWT_SECRET = os.getenv("MICROFLOW_JWT_SECRET", "")
+if not JWT_SECRET and IS_LOCAL:
+    JWT_SECRET = base64.b64encode(_dev_secret(".dev_jwt_secret")).decode()
+if len(JWT_SECRET) < 32:
+    raise RuntimeError("MICROFLOW_JWT_SECRET must be a random value of at least 32 characters")
+if JWT_SECRET in (base64.b64encode(MASTER_KEY).decode(), base64.b64encode(MASTER_KEY[::-1]).decode()):
+    raise RuntimeError("MICROFLOW_JWT_SECRET must be different from the master key")
 JWT_ALGORITHM = "HS256"
 JWT_TTL_MINUTES = int(os.getenv("MICROFLOW_JWT_TTL_MINUTES", "60"))
 
@@ -66,9 +86,13 @@ MAX_UPLOAD_BYTES = int(os.getenv("MICROFLOW_MAX_UPLOAD_BYTES", str(5 * 1024 * 10
 MAX_LOGIN_FAILURES = 5
 LOCKOUT_MINUTES = 15
 
-# --- Demo users (development seed only) ---------------------------------------
-DEMO_PASSWORD = os.getenv("MICROFLOW_DEMO_PASSWORD", "Demo@2026!")
-SEED_DEMO_USERS = os.getenv("MICROFLOW_SEED_DEMO", "1") == "1"
+# --- Demo users ------------------------------------------------------------------
+# On by default in local mode only. The default password is public, so a deployment that wants demo users must set its own.
+_PUBLIC_DEMO_PASSWORD = "Demo@2026!"
+DEMO_PASSWORD = os.getenv("MICROFLOW_DEMO_PASSWORD") or _PUBLIC_DEMO_PASSWORD
+SEED_DEMO_USERS = (os.getenv("MICROFLOW_SEED_DEMO") or ("1" if IS_LOCAL else "0")) == "1"
+if SEED_DEMO_USERS and not IS_LOCAL and DEMO_PASSWORD == _PUBLIC_DEMO_PASSWORD:
+    raise RuntimeError("Set MICROFLOW_DEMO_PASSWORD: the default demo password is public")
 
 # --- Business policy (illustrative parameters, editable, not legal advice) ----
 POLICY = {

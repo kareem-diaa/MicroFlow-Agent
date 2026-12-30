@@ -21,9 +21,13 @@ class AgentContext:
     analysis: dict
     business: str
     drafts: list[dict] = field(default_factory=list)
+    status: dict[str, int] = field(default_factory=dict)  # counts of decisions, read from the database by the API
 
     def customers(self) -> list[str]:
         return [i["buyer_name"] for i in self.analysis["invoices"]]
+
+    def invoice_numbers(self) -> list[str]:
+        return [i["invoice_number"] for i in self.analysis["invoices"]]
 
 
 @dataclass(frozen=True)
@@ -111,6 +115,14 @@ def _tax(ctx: AgentContext, _: dict) -> dict:
     return {"below_threshold": c["passed"], "detail": c["detail"]}
 
 
+STATUS_KEYS = ("messages_waiting", "messages_approved", "messages_rejected", "financing_waiting_advisor", "financing_waiting_owner",
+               "financing_approved", "financing_rejected")
+
+
+def _approval_status(ctx: AgentContext, _: dict) -> dict:
+    return {k: ctx.status.get(k, 0) for k in STATUS_KEYS}
+
+
 # -- draft tools --------------------------------------------------------------------
 def _find(ctx: AgentContext, numbers: list[str]) -> list[dict]:
     by_no = {i["invoice_number"]: i for i in ctx.analysis["open"]}
@@ -176,6 +188,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
     Tool("explain_score", "The readiness score with the reason behind every factor.", _object(), _score),
     Tool("compare_financing", "Financing options with total fee and yearly rate.", _object(), _financing),
     Tool("check_tax_threshold", "Whether yearly turnover is under the simplified tax threshold.", _object(), _tax),
+    Tool("get_approval_status", "What was approved, rejected or is still waiting. Use it for any question about whether something was sent, "
+         "approved or paid.", _object(), _approval_status),
     Tool("draft_payment_reminders", "Write polite reminders for chosen invoices. The owner must approve them.",
          _object(("invoices",), invoices=_INVOICES, language=_LANG), _draft_reminders, "draft"),
     Tool("draft_supplier_request", "Write a request to suppliers for later payment of part of each bill. The owner must approve it.",

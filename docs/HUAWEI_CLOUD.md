@@ -19,8 +19,8 @@
 
 ## Why each choice
 
-- **Region AF-Cairo (`af-north-1`)** for the database, files and keys, so business data stays in Egypt.
-- **MaaS** speaks the same chat format as other providers, so one small client serves MaaS and Gemini. Its documentation lists tool calling for `glm-5.3` in the CN-Hong Kong region. Requests leave Egypt, so customer and business names are replaced by labels first. Amounts and invoice numbers are still sent.
+- **Region AF-Cairo (`af-north-1`)** for the database, files and keys, so stored data would stay in Egypt once we deploy. Requests to the language model do leave Egypt, see below.
+- **MaaS** speaks the same chat format as other providers, so one small client serves MaaS and Gemini. Its documentation lists tool calling for `glm-5.3` in the CN-Hong Kong region. Requests leave Egypt, so customer names, the business name and invoice numbers are replaced by labels first. Amounts, dates and the approved words of a question are still sent.
 - **DEW** decrypts the master key once at start-up. Every field has its own data key, so we do not call KMS for each value.
 - **RDS and DCS** have no public address. Redis receives only encrypted values.
 

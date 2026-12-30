@@ -17,15 +17,16 @@ description: Installs or updates MicroFlow AI on the ECS server created by provi
 | `DATABASE_URL` | RDS private address, `postgresql+psycopg://...` |
 | `REDIS_URL` | DCS private address |
 | `MICROFLOW_MASTER_KEY_CIPHERTEXT` | A 32-byte key, base64, encrypted with the DEW key from the Terraform output |
-| `MICROFLOW_JWT_SECRET` | Random value |
+| `MICROFLOW_ENV=production` | Makes the API refuse to start with missing or weak secrets, and turns off the demo users |
+| `MICROFLOW_JWT_SECRET` | Random value of 32 characters or more, different from the master key |
 | `OBS_BUCKET`, `OBS_ENDPOINT`, `MICROFLOW_ARCHIVE=obs` | Terraform output |
 | `MAAS_API_KEY` | ModelArts Studio console |
-| `MICROFLOW_SEED_DEMO=0` | Turns off the demo users |
+| `HUAWEICLOUD_SDK_AK`, `HUAWEICLOUD_SDK_SK` | Needed today for DEW and OBS. To be replaced by a server agency with temporary keys |
 
 ## Steps
 
 1. Build the image: `docker build -t microflow:$(git rev-parse --short HEAD) .`
 2. Copy it to the server and start the API and the dashboard behind an HTTPS proxy on port 443.
 3. Check `GET /api/health`, then `GET /api/platform`. The second one must show Huawei KMS, PostgreSQL, Redis and Huawei OBS under "running_now".
-4. Run `python scripts/check_llm.py` on the server.
+4. Run `python scripts/check_llm.py` on the server. Create the first user with `python scripts/create_user.py`.
 5. Keep the previous image. If a check fails, start the previous image again and run the **troubleshoot** skill.

@@ -51,9 +51,9 @@ Nothing is deployed on Huawei Cloud yet, and "written" means not yet run there. 
 
 ![Agent loop](docs/images/agent_loop.png)
 
-- **The model plans, tested code calculates.** Any number that no tool produced is rejected.
+- **The model plans, tested code calculates.** The model picks facts, and code writes every sentence the owner reads, so it cannot swap or invent a number.
 - **It has no tool to approve, send or pay.** Below a score of 60, an advisor must review before the owner can sign.
-- **Customer names never reach the language model.** It sees "Customer 3".
+- **Customer names and invoice numbers from your files are replaced by labels** such as "Customer 3" before a language model sees them. In questions, only words on an approved list pass.
 - **It works without a model.** If MaaS fails, an offline planner uses the same tools.
 
 [Agent design](docs/AGENT.md) · [Security](docs/SECURITY.md) · [Egyptian data sources](docs/CONNECTORS.md)
@@ -79,7 +79,7 @@ python scripts/check_llm.py
 
 ```bash
 python -m pytest -q                    # tests
-python scripts/evaluate_agent.py       # 20 questions, 10 attacks, 1 full mission
+python scripts/evaluate_agent.py       # 22 questions, 14 attacks, 1 full mission
 python scripts/run_sandbox_demo.py     # full run and 15 security tests, saved in evidence/
 ```
 
@@ -87,7 +87,7 @@ python scripts/run_sandbox_demo.py     # full run and 15 security tests, saved i
 
 ```
 backend/            API, forecast, late-payment model, score, rescue plan
-  agent/            language model gateway, tools, guard, agent loop, MCP server
+  agent/            language model gateway, tools, facts, privacy, agent loop, MCP server
   connectors/       Egyptian data sources
   cloud/            Huawei KMS and OBS adapters, service map
 frontend/           dashboard

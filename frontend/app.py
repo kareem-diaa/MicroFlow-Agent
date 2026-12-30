@@ -32,7 +32,7 @@ st.markdown(
       .sev-info     {background:rgba(61,123,232,.09);}
       .mf-msg {white-space:pre-wrap; border-radius:8px; padding:10px 14px; background:rgba(128,128,128,.10); font-size:.92rem;}
       .mf-rtl {direction:rtl; text-align:right;}
-      .mf-answer {border-radius:8px; padding:14px 16px; margin:6px 0 14px; background:rgba(31,122,77,.10);}
+      .mf-answer {border-radius:8px; padding:14px 16px; margin:6px 0 14px; white-space:pre-wrap; line-height:1.7; background:rgba(31,122,77,.10);}
     </style>
     """,
     unsafe_allow_html=True,
@@ -78,16 +78,21 @@ def egp(x) -> str:
 if "token" not in st.session_state:  # without this, visitors on a small screen see an empty page
     st.title("💧 MicroFlow AI")
     st.markdown("An AI agent that tells a small business it will run out of cash weeks before it happens, and prepares the cheapest way out.")
-    st.info("Sign in from the menu on the left. On a small screen, open it with the » button at the top. The demo password is already filled in.")
+    st.info("Sign in from the menu on the left. On a small screen, open it with the » button at the top. In the demo, the password is already filled in.")
 
 with st.sidebar:
     st.title("💧 MicroFlow AI")
     st.caption("Sees a cash shortage weeks ahead and prepares the way out. Synthetic data, sandbox lenders.")
     if "token" not in st.session_state:
-        who = st.selectbox("Sign in as", list(DEMO_USERS))
-        pw = st.text_input("Password", type="password", value="Demo@2026!")
+        health, _ = call("GET", "/api/health")
+        if health and health.get("demo_users"):
+            email = DEMO_USERS[st.selectbox("Sign in as", list(DEMO_USERS))]
+            pw = st.text_input("Password", type="password", value=os.getenv("MICROFLOW_DEMO_PASSWORD") or "Demo@2026!")
+        else:
+            email = st.text_input("E-mail")
+            pw = st.text_input("Password", type="password")
         if st.button("Sign in", type="primary", width="stretch"):
-            data, err = call("POST", "/api/auth/login", json={"email": DEMO_USERS[who], "password": pw})
+            data, err = call("POST", "/api/auth/login", json={"email": email, "password": pw})
             if err:
                 st.error(err)
             else:
@@ -351,7 +356,7 @@ with tabs[3]:
                 st.markdown("#### Tools it called")
                 for t in res["trace"]:
                     st.markdown(f"{'✅' if t['ok'] else '⛔'} `{t['tool']}`" + ("" if t["ok"] else f" refused: {t['error']}"))
-                st.caption(f"Numbers verified: {'yes' if res['numbers_verified'] else 'no'} · blocked attempts: {len(res['blocked'])} · decision hash `{res['decision_sha256'][:16]}…`")
+                st.caption(f"Every sentence is written by code from these results. Blocked attempts: {len(res['blocked'])} · decision hash `{res['decision_sha256'][:16]}…`")
             for n in res["notes"]:
                 st.caption(n)
         inbox, err = call("GET", "/api/agent/actions", params=P)
@@ -399,6 +404,7 @@ with tabs[3]:
                                 st.rerun()
     if "agent:ask" in perms:
         st.markdown("#### Ask the agent")
+        st.caption("Please do not type personal details of other people. Known patterns are hidden automatically, but not every name can be recognised.")
         q = st.text_input("For example: أعمل إيه؟ · مين هيتأخر في الدفع؟ · Should I take a loan?")
         if q:
             ans, err = call("POST", "/api/agent/ask", json={"question": q, "business_id": BID})
@@ -406,7 +412,9 @@ with tabs[3]:
                 st.error(err)
             else:
                 text_box(ans["answer"], "mf-answer")
-                st.caption(f"{ans['planner']} · tools: {', '.join(t['tool'] for t in ans['trace']) or 'none'} · numbers verified: {'yes' if ans['numbers_verified'] else 'no'}")
+                st.caption(f"{ans['planner']} · source: {', '.join(dict.fromkeys(f['tool'] for f in ans['facts'] if f['tool'])) or 'none'}")
+                if any(ans["hidden"].values()):
+                    st.caption("Names, phone numbers or ID numbers in your question were hidden before it was processed.")
 
 # ---------------------------------------------------------------------------
 # 5. Readiness score

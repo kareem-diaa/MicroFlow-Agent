@@ -68,11 +68,23 @@ def detect_kind(filename: str, data: bytes) -> str:
 # ---------------------------------------------------------------------------
 # invoices
 # ---------------------------------------------------------------------------
+_INVOICE_NUMBER = re.compile(r"[\w][\w\-/.#]*(?: [\w\-/.#]+){0,2}")
+
+
+def _name(value: object, limit: int) -> str:
+    """One clean line: control and direction characters from an uploaded file are removed."""
+    text = "".join(ch if ch.isprintable() else " " for ch in str(value))
+    return " ".join(text.split())[:limit]
+
+
 def _normalise_invoice(raw: dict) -> dict:
     required = ["invoice_number", "buyer_name", "buyer_tax_id", "amount", "issue_date", "due_date"]
     missing = [k for k in required if raw.get(k) in (None, "")]
     if missing:
         raise ParseError(f"Invoice missing fields: {', '.join(missing)}")
+    number = _name(raw["invoice_number"], 200)
+    if len(number) > 40 or not _INVOICE_NUMBER.fullmatch(number):
+        raise ParseError("Invoice number is too long or has characters that do not belong in it")
     issue = _to_date(raw["issue_date"])
     due = _to_date(raw["due_date"])
     paid = _to_date(raw.get("paid_date"))
@@ -82,8 +94,8 @@ def _normalise_invoice(raw: dict) -> dict:
     if due < issue:
         raise ParseError(f"Invoice {raw['invoice_number']}: due date before issue date")
     return {
-        "invoice_number": str(raw["invoice_number"]).strip()[:80],
-        "buyer_name": str(raw["buyer_name"]).strip()[:200],
+        "invoice_number": number,
+        "buyer_name": _name(raw["buyer_name"], 120),
         "buyer_tax_id": str(raw["buyer_tax_id"]).strip()[:40],
         "buyer_sector": str(raw.get("buyer_sector") or "general").strip().lower()[:60],
         "amount": round(amount, 2),
