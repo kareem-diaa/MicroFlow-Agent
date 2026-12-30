@@ -67,7 +67,7 @@ pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-Sign in as the owner (the demo password is filled in), press **Load the demo business**, and open **Rescue plan**.
+Sign in as the owner (the demo password is filled in) and press **Load the demo business**. **Today** shows the problem, **Approvals** the decisions, and **Rescue plan** the calculation. The app opens in Arabic; choose English in the side menu. [The design](docs/DESIGN.md)
 
 **To use a real language model**, copy `.env.example` to `.env`, add `MAAS_API_KEY` or `GEMINI_API_KEY`, and check it:
 

@@ -1,8 +1,26 @@
 [browser]
 gatherUsageStats = false
 
-[theme]
-primaryColor = "#c7000b"
-
 [server]
 maxUploadSize = 5
+
+# The Nilometer design. Every pair below meets WCAG AA (see docs/DESIGN.md).
+[theme]
+font = "Alexandria:https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap, sans-serif"
+baseRadius = "4px"
+
+[theme.light]
+primaryColor = "#0B6067"
+backgroundColor = "#EDF3F2"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#12312F"
+linkColor = "#0B6067"
+borderColor = "#C6D6D3"
+
+[theme.dark]
+primaryColor = "#1B7A82"
+backgroundColor = "#0C2120"
+secondaryBackgroundColor = "#15302E"
+textColor = "#E4EFED"
+linkColor = "#7BD0CF"
+borderColor = "#3B5B57"
